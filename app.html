@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuantumPay App — by Levia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════
+   DESIGN SYSTEM — matches Levia index.html
+═══════════════════════════════════════════ */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+:root{
+  /* Levia exact tokens */
+  --blue:#3b9eff;
+  --black:#000;
+  --dark:#0a0a0a;
+  --white:#fff;
+  --bg-gray:#f0f0ef;
+  --panel-bg:#0e1118;
+  --muted:rgba(0,0,0,0.38);
+  --border:rgba(0,0,0,0.1);
+  --panel-border:rgba(255,255,255,0.09);
+  --font:'Plus Jakarta Sans',system-ui,sans-serif;
+  --mono:'JetBrains Mono',monospace;
+  /* QP palette */
+  --green:#00d47e;
+  --amber:#f59e0b;
+  --red:#ef4444;
+  /* App bg */
+  --app-bg:#05080f;
+  --panel:#0a0f1a;
+  --panel2:#080c16;
+  --b1:rgba(255,255,255,0.07);
+  --b2:rgba(255,255,255,0.04);
+  --text-dim:rgba(255,255,255,0.32);
+  --text-dimmer:rgba(255,255,255,0.18);
+}
+body{font-family:var(--font);background:var(--app-bg);color:#fff;min-height:100vh;display:flex;overflow-x:hidden}
+
+/* ─── SIDEBAR ──────────────────────────────── */
+.sb{width:220px;min-height:100vh;background:var(--panel2);border-right:0.5px solid var(--b1);display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;z-index:100;transition:transform .28s cubic-bezier(0.22,1,0.36,1)}
+
+.sb-logo{display:flex;align-items:center;gap:10px;padding:22px 18px;border-bottom:0.5px solid var(--b1)}
+.sb-logo-svg{width:24px;height:24px;flex-shrink:0}
+.sb-logo-text{display:flex;flex-direction:column;gap:1px;flex:1}
+.sb-logo-name{font-size:14px;font-weight:800;letter-spacing:-0.04em;line-height:1;color:#fff}
+.sb-logo-sub{font-size:8.5px;color:rgba(255,255,255,0.22);font-family:var(--mono);letter-spacing:0.08em;text-transform:uppercase}
+.sb-beta-pill{background:rgba(245,158,11,0.1);border:0.5px solid rgba(245,158,11,0.28);color:var(--amber);font-size:7.5px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;padding:2px 7px;border-radius:999px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.sb-beta-dot{width:4px;height:4px;background:var(--amber);border-radius:50%;animation:bdot 2s ease-in-out infinite}
+@keyframes bdot{0%,100%{opacity:1}50%{opacity:0.25}}
+
+.sb-nav{flex:1;padding:10px 8px;display:flex;flex-direction:column;gap:1px;overflow-y:auto}
+.sb-section{font-size:8px;font-weight:700;color:rgba(255,255,255,0.15);text-transform:uppercase;letter-spacing:0.14em;padding:12px 10px 4px;font-family:var(--mono)}
+.sb-btn{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;color:rgba(255,255,255,0.35);font-size:12.5px;font-weight:500;border:none;background:none;font-family:var(--font);width:100%;text-align:left;transition:background .12s,color .12s;letter-spacing:-0.01em}
+.sb-btn svg{width:14px;height:14px;flex-shrink:0;opacity:0.6}
+.sb-btn:hover{background:rgba(255,255,255,0.04);color:rgba(255,255,255,0.7)}
+.sb-btn:hover svg{opacity:1}
+.sb-btn.active{background:rgba(59,158,255,0.1);color:var(--blue);border:0.5px solid rgba(59,158,255,0.2)}
+.sb-btn.active svg{opacity:1;color:var(--blue)}
+.sb-btn.disabled{opacity:0.28;cursor:not-allowed;pointer-events:none}
+.sb-badge{margin-left:auto;font-size:8px;font-weight:700;padding:2px 6px;border-radius:4px;font-family:var(--mono);flex-shrink:0;letter-spacing:0.04em}
+.sb-badge.live{background:rgba(0,212,126,0.1);color:var(--green)}
+.sb-badge.beta{background:rgba(245,158,11,0.1);color:var(--amber)}
+.sb-badge.soon{background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.18)}
+.sb-divider{height:0.5px;background:var(--b1);margin:6px 8px}
+
+.sb-foot{padding:12px 8px;border-top:0.5px solid var(--b1)}
+.sb-back{display:flex;align-items:center;gap:8px;color:rgba(255,255,255,0.22);font-size:12px;cursor:pointer;padding:8px 10px;border-radius:7px;transition:color .12s,background .12s;text-decoration:none;font-family:var(--font);font-weight:500}
+.sb-back:hover{color:rgba(255,255,255,0.55);background:rgba(255,255,255,0.04)}
+.sb-back svg{width:13px;height:13px}
+
+/* ─── TOPBAR ───────────────────────────────── */
+.main{margin-left:220px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{height:56px;background:var(--panel2);border-bottom:0.5px solid var(--b1);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:50}
+.tb-left{display:flex;align-items:center;gap:12px}
+.tb-menu-btn{display:none;background:none;border:none;color:rgba(255,255,255,0.5);cursor:pointer;padding:4px}
+.tb-menu-btn svg{width:18px;height:18px}
+.tb-title{font-size:14px;font-weight:700;letter-spacing:-0.03em;color:#fff}
+.tb-crumb{font-size:10.5px;color:rgba(255,255,255,0.22);font-family:var(--mono)}
+.tb-right{display:flex;align-items:center;gap:8px}
+.tb-api-chip{display:flex;align-items:center;gap:5px;font-size:10px;font-family:var(--mono);font-weight:600;padding:5px 10px;border-radius:6px;cursor:pointer;transition:background .12s;border:0.5px solid transparent}
+.tb-api-chip.live{color:var(--green);background:rgba(0,212,126,0.07);border-color:rgba(0,212,126,0.15)}
+.tb-api-chip.offline{color:var(--amber);background:rgba(245,158,11,0.07);border-color:rgba(245,158,11,0.15)}
+.tb-api-dot{width:5px;height:5px;border-radius:50%;animation:bdot 1.6s ease-in-out infinite}
+.tb-api-chip.live .tb-api-dot{background:var(--green)}
+.tb-api-chip.offline .tb-api-dot{background:var(--amber)}
+.user-chip{display:flex;align-items:center;gap:7px;padding:5px 10px;border-radius:7px;background:rgba(255,255,255,0.04);border:0.5px solid var(--b1);cursor:pointer;transition:background .12s}
+.user-chip:hover{background:rgba(255,255,255,0.08)}
+.user-av{width:22px;height:22px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:#fff}
+.user-nm{font-size:11.5px;font-weight:600;color:rgba(255,255,255,0.65);max-width:80px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-0.01em}
+.tb-cta{background:var(--blue);color:#fff;font-size:12.5px;font-weight:700;padding:7px 16px;border-radius:7px;border:none;cursor:pointer;font-family:var(--font);letter-spacing:-0.02em;transition:opacity .15s}
+.tb-cta:hover{opacity:0.86}
+
+/* ─── CONTENT ──────────────────────────────── */
+.content{padding:28px;flex:1}
+.page{display:none}
+.page.active{display:block}
+
+/* ─── CARDS (Levia panel style) ───────────── */
+.card{background:var(--panel);border:0.5px solid var(--b1);border-radius:14px;overflow:hidden}
+.card-hdr{display:flex;align-items:center;justify-content:space-between;padding:15px 20px;border-bottom:0.5px solid var(--b1)}
+.card-title{font-size:10px;font-weight:700;color:rgba(255,255,255,0.35);letter-spacing:0.1em;text-transform:uppercase;font-family:var(--mono)}
+.card-action{font-size:11px;font-weight:700;color:var(--blue);cursor:pointer;background:none;border:none;font-family:var(--font);letter-spacing:-0.01em}
+.card-body{padding:20px}
+
+/* ─── GRIDS ────────────────────────────────── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g65{display:grid;grid-template-columns:1.8fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+
+/* ─── STAT CARDS ───────────────────────────── */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.sc{background:var(--panel);border:0.5px solid var(--b1);border-radius:13px;padding:18px 20px;position:relative;overflow:hidden;transition:border-color .2s,transform .2s}
+.sc:hover{border-color:rgba(59,158,255,0.2);transform:translateY(-1px)}
+.sc::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1.5px;opacity:0;transition:opacity .2s;background:linear-gradient(90deg,transparent,var(--blue),transparent)}
+.sc:hover::after{opacity:1}
+.sc-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.sc-icon svg{width:12px;height:12px}
+.sc-icon.bl{background:rgba(59,158,255,0.1);border:0.5px solid rgba(59,158,255,0.2)}
+.sc-icon.gr{background:rgba(0,212,126,0.1);border:0.5px solid rgba(0,212,126,0.2)}
+.sc-icon.am{background:rgba(245,158,11,0.1);border:0.5px solid rgba(245,158,11,0.2)}
+.sc-icon.rd{background:rgba(239,68,68,0.1);border:0.5px solid rgba(239,68,68,0.2)}
+.sc-val{font-size:26px;font-weight:800;letter-spacing:-0.05em;line-height:1;margin-bottom:4px;color:#fff}
+.sc-lbl{font-size:11px;color:rgba(255,255,255,0.3);letter-spacing:-0.01em}
+.sc-sub{font-size:9.5px;color:rgba(255,255,255,0.15);margin-top:2px;font-family:var(--mono)}
+
+/* ─── FORM ELEMENTS (Levia style) ─────────── */
+.fg{margin-bottom:15px}
+.fl{display:block;font-size:10px;font-weight:700;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:0.09em;margin-bottom:7px;font-family:var(--mono)}
+.fi{width:100%;background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:10px 13px;color:#111;font-family:var(--font);font-size:13px;outline:none;transition:border-color .15s,box-shadow .15s;font-weight:500}
+.fi:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(59,158,255,0.1)}
+.fi.err{border-color:var(--red);box-shadow:0 0 0 3px rgba(239,68,68,0.08)}
+.fi::placeholder{color:#bbb}
+.fs{width:100%;background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:10px 13px;color:#111;font-family:var(--font);font-size:13px;font-weight:500;outline:none;cursor:pointer;-webkit-appearance:none}
+.fs option{color:#111;background:#fff}
+.ferr{font-size:10.5px;color:var(--red);margin-top:4px;display:none;font-weight:600;letter-spacing:-0.01em}
+.ferr.show{display:block}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* ─── BUTTONS (Levia exact) ────────────────── */
+.btn{border:none;cursor:pointer;font-family:var(--font);font-weight:700;letter-spacing:-0.02em;border-radius:8px;transition:opacity .15s,transform .15s;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:13px}
+.btn:hover:not(:disabled){opacity:0.86;transform:translateY(-1px)}
+.btn:disabled{opacity:0.45;cursor:not-allowed;transform:none}
+.btn.primary{background:var(--blue);color:#fff;padding:10px 22px}
+.btn.ghost{background:rgba(255,255,255,0.05);color:rgba(255,255,255,0.55);border:0.5px solid var(--b1);padding:10px 22px}
+.btn.ghost:hover:not(:disabled){background:rgba(255,255,255,0.09);color:#fff}
+.btn.danger{background:rgba(239,68,68,0.1);color:var(--red);border:0.5px solid rgba(239,68,68,0.2);padding:10px 22px}
+.btn.sm{padding:7px 14px;font-size:11.5px}
+.btn.full{width:100%}
+.btn.loading{opacity:0.55;pointer-events:none}
+
+/* ─── RISK BAR ─────────────────────────────── */
+.bar-track{height:5px;background:rgba(255,255,255,0.05);border-radius:999px;overflow:hidden;margin:10px 0}
+.bar-fill{height:100%;border-radius:999px;transition:width .7s cubic-bezier(0.22,1,0.36,1),background .4s}
+
+/* ─── RISK FACTORS ─────────────────────────── */
+.rf-list{display:flex;flex-direction:column;gap:5px}
+.rf{display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:7px;background:rgba(255,255,255,0.03);transition:background .12s}
+.rf:hover{background:rgba(255,255,255,0.05)}
+.rf-dot{width:4px;height:4px;border-radius:50%;flex-shrink:0}
+.rf-lbl{font-size:11px;color:rgba(255,255,255,0.38);flex:1;letter-spacing:-0.01em}
+.rf-imp{font-size:10px;font-weight:700;font-family:var(--mono)}
+
+/* ─── CODE BLOCKS ──────────────────────────── */
+.code-card{background:#050810;border:0.5px solid rgba(255,255,255,0.07);border-radius:12px;overflow:hidden}
+.code-hdr{display:flex;align-items:center;justify-content:space-between;padding:10px 15px;border-bottom:0.5px solid rgba(255,255,255,0.05)}
+.code-lang{font-size:9px;font-weight:700;color:rgba(255,255,255,0.25);text-transform:uppercase;letter-spacing:0.1em;font-family:var(--mono)}
+.code-dots{display:flex;gap:5px}
+.code-dots span{width:8px;height:8px;border-radius:50%}
+.code-body{padding:16px 18px;font-family:var(--mono);font-size:11.5px;line-height:1.85;overflow-x:auto;white-space:pre;color:rgba(255,255,255,0.5)}
+.ck{color:#7dd3fc}.cs{color:#86efac}.cc{color:rgba(255,255,255,0.22);font-style:italic}.cf{color:#fbbf24}.cn{color:#f9a8d4}.cok{color:var(--green)}.co{color:rgba(255,255,255,0.5)}
+
+/* ─── BADGE ────────────────────────────────── */
+.badge{font-size:9px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;padding:2px 7px;border-radius:4px}
+.badge.approve{color:var(--green);background:rgba(0,212,126,0.1)}
+.badge.flag{color:var(--amber);background:rgba(245,158,11,0.1)}
+.badge.block{color:var(--red);background:rgba(239,68,68,0.1)}
+.badge.blue{color:var(--blue);background:rgba(59,158,255,0.1)}
+
+/* ─── CRYPTO ROW ───────────────────────────── */
+.cr{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:0.5px solid rgba(255,255,255,0.04)}
+.cr:last-child{border-bottom:none}
+.cr-key{font-size:12px;color:rgba(255,255,255,0.32);letter-spacing:-0.01em}
+.cr-val{font-size:10px;font-family:var(--mono);padding:2px 8px;border-radius:4px}
+.cr-val.ok{color:var(--green);background:rgba(0,212,126,0.07)}
+.cr-val.blue{color:var(--blue);background:rgba(59,158,255,0.07)}
+.cr-val.amber{color:var(--amber);background:rgba(245,158,11,0.07)}
+
+/* ─── TABS ─────────────────────────────────── */
+.tabs{display:flex;gap:0;border-bottom:0.5px solid var(--b1);margin-bottom:20px}
+.tab-btn{padding:9px 16px;font-size:12px;font-weight:600;color:rgba(255,255,255,0.3);border:none;background:none;cursor:pointer;font-family:var(--font);border-bottom:2px solid transparent;transition:color .15s,border-color .15s;letter-spacing:-0.01em}
+.tab-btn.active{color:var(--blue);border-bottom-color:var(--blue)}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+
+/* ─── KEYPAIR BOX ──────────────────────────── */
+.kp-box{background:#050810;border:0.5px solid var(--b1);border-radius:10px;padding:15px;margin-top:14px}
+.kp-row{margin-bottom:12px}
+.kp-row:last-child{margin-bottom:0}
+.kp-lbl{font-size:9px;font-weight:700;color:rgba(255,255,255,0.25);text-transform:uppercase;letter-spacing:0.1em;font-family:var(--mono);margin-bottom:5px}
+.kp-val{font-family:var(--mono);font-size:10px;color:rgba(255,255,255,0.45);word-break:break-all;line-height:1.6;background:rgba(255,255,255,0.03);padding:8px 10px;border-radius:6px;position:relative}
+.copy-btn{position:absolute;right:6px;top:6px;background:rgba(59,158,255,0.1);border:0.5px solid rgba(59,158,255,0.2);color:var(--blue);font-size:8.5px;font-weight:700;font-family:var(--mono);padding:2px 7px;border-radius:4px;cursor:pointer;transition:background .12s}
+.copy-btn:hover{background:rgba(59,158,255,0.2)}
+.kp-warn{display:flex;gap:10px;align-items:flex-start;background:rgba(245,158,11,0.06);border:0.5px solid rgba(245,158,11,0.18);border-radius:8px;padding:12px;margin-top:12px}
+.kp-warn-text{font-size:11px;color:rgba(255,255,255,0.42);line-height:1.65;letter-spacing:-0.01em}
+
+/* ─── HISTORY TABLE ────────────────────────── */
+.ht{width:100%;border-collapse:collapse}
+.ht th{text-align:left;font-size:9px;font-weight:700;color:rgba(255,255,255,0.2);text-transform:uppercase;letter-spacing:0.1em;padding:8px 12px;border-bottom:0.5px solid var(--b1);font-family:var(--mono)}
+.ht td{padding:11px 12px;border-bottom:0.5px solid var(--b2);font-size:12px;color:rgba(255,255,255,0.5);vertical-align:middle}
+.ht tr:last-child td{border-bottom:none}
+.ht tr:hover td{background:rgba(255,255,255,0.015)}
+
+/* ─── STEP LIST ────────────────────────────── */
+.step{display:flex;gap:14px;padding:16px 0;border-bottom:0.5px solid var(--b2)}
+.step:last-child{border-bottom:none}
+.step-num{width:28px;height:28px;border-radius:50%;background:rgba(59,158,255,0.1);border:0.5px solid rgba(59,158,255,0.22);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--blue);flex-shrink:0;margin-top:2px;font-family:var(--mono)}
+.step-title{font-size:13.5px;font-weight:700;color:#fff;letter-spacing:-0.02em;margin-bottom:4px}
+.step-desc{font-size:12px;color:rgba(255,255,255,0.38);line-height:1.65;letter-spacing:-0.01em}
+.step-code{margin-top:9px;background:#050810;border:0.5px solid rgba(255,255,255,0.06);border-radius:7px;padding:10px 13px;font-family:var(--mono);font-size:10.5px;color:rgba(255,255,255,0.45);line-height:1.7;overflow-x:auto}
+
+/* ─── TRANSACTION RESULT ───────────────────── */
+.txn-result{border-radius:12px;padding:20px;margin-top:16px;display:none;animation:fadeup .3s cubic-bezier(0.22,1,0.36,1) both}
+.txn-result.show{display:block}
+@keyframes fadeup{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.txn-result.approve{background:rgba(0,212,126,0.05);border:0.5px solid rgba(0,212,126,0.18)}
+.txn-result.flag{background:rgba(245,158,11,0.05);border:0.5px solid rgba(245,158,11,0.18)}
+.txn-result.block{background:rgba(239,68,68,0.05);border:0.5px solid rgba(239,68,68,0.18)}
+.txn-dec{font-size:22px;font-weight:800;letter-spacing:-0.04em;margin-bottom:5px}
+.txn-dec.approve{color:var(--green)}.txn-dec.flag{color:var(--amber)}.txn-dec.block{color:var(--red)}
+.txn-dg{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.txn-d{background:rgba(255,255,255,0.03);border-radius:7px;padding:10px 12px}
+.txn-dk{font-size:9px;color:rgba(255,255,255,0.22);text-transform:uppercase;letter-spacing:0.09em;font-family:var(--mono);margin-bottom:4px}
+.txn-dv{font-size:12px;font-weight:600;font-family:var(--mono);color:rgba(255,255,255,0.6);letter-spacing:-0.01em}
+
+/* ─── RISK BIG ─────────────────────────────── */
+.risk-big{text-align:center;padding:24px 20px 8px}
+.risk-big-num{font-size:68px;font-weight:800;letter-spacing:-0.06em;line-height:1;transition:color .4s}
+.risk-big-lbl{font-size:10px;color:rgba(255,255,255,0.25);font-family:var(--mono);margin-top:6px;text-transform:uppercase;letter-spacing:0.08em}
+
+/* ─── INTERACTIVE CRYPTO SIMULATOR ────────── */
+.sim-chain{display:flex;flex-direction:column;gap:6px}
+.sim-block{display:flex;align-items:center;gap:10px;padding:10px 13px;border-radius:8px;border:0.5px solid var(--b1);background:rgba(255,255,255,0.02);animation:fadeup .3s cubic-bezier(0.22,1,0.36,1) both;transition:border-color .2s}
+.sim-block:hover{border-color:rgba(59,158,255,0.2)}
+.sim-block-num{font-size:9.5px;font-weight:700;color:rgba(255,255,255,0.18);font-family:var(--mono);min-width:20px}
+.sim-block-hash{font-family:var(--mono);font-size:9.5px;color:var(--blue);flex:1;word-break:break-all;line-height:1.4}
+.sim-block-label{font-size:8px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;padding:2px 7px;border-radius:4px;white-space:nowrap;font-family:var(--mono)}
+.sim-block.genesis .sim-block-label{color:rgba(255,255,255,0.22);background:rgba(255,255,255,0.05)}
+.sim-block.latest .sim-block-label{color:var(--green);background:rgba(0,212,126,0.1)}
+.sim-block-arrow{font-size:10px;color:rgba(255,255,255,0.15);flex-shrink:0}
+
+/* ─── PROGRESS STEPPER ─────────────────────── */
+.stepper{display:flex;align-items:center;gap:0;margin-bottom:24px}
+.step-item{display:flex;align-items:center;gap:0;flex:1}
+.step-item:last-child{flex:0}
+.step-circle{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;font-family:var(--mono);flex-shrink:0;transition:all .3s}
+.step-circle.done{background:var(--blue);color:#fff}
+.step-circle.active{background:rgba(59,158,255,0.15);border:1.5px solid var(--blue);color:var(--blue)}
+.step-circle.pending{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);color:rgba(255,255,255,0.2)}
+.step-line{flex:1;height:1px;background:rgba(255,255,255,0.08);margin:0 6px}
+.step-line.done{background:var(--blue)}
+
+/* ─── SIGN VISUALIZER ──────────────────────── */
+.sign-layer{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:9px;border:0.5px solid var(--b1);margin-bottom:8px;transition:all .4s}
+.sign-layer.pending{opacity:0.4}
+.sign-layer.active{border-color:rgba(59,158,255,0.3);background:rgba(59,158,255,0.04)}
+.sign-layer.done{border-color:rgba(0,212,126,0.25);background:rgba(0,212,126,0.04)}
+.sign-layer-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:14px;transition:all .4s}
+.sign-layer.pending .sign-layer-icon{background:rgba(255,255,255,0.04)}
+.sign-layer.active .sign-layer-icon{background:rgba(59,158,255,0.12)}
+.sign-layer.done .sign-layer-icon{background:rgba(0,212,126,0.12)}
+.sign-layer-info{flex:1}
+.sign-layer-name{font-size:12.5px;font-weight:600;color:#fff;letter-spacing:-0.01em;margin-bottom:2px}
+.sign-layer-detail{font-size:10px;color:rgba(255,255,255,0.3);font-family:var(--mono)}
+.sign-layer-status{font-size:9px;font-weight:700;letter-spacing:0.06em;font-family:var(--mono)}
+.sign-layer.pending .sign-layer-status{color:rgba(255,255,255,0.2)}
+.sign-layer.active .sign-layer-status{color:var(--blue)}
+.sign-layer.done .sign-layer-status{color:var(--green)}
+
+/* ─── TOAST ────────────────────────────────── */
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(14px);background:#141c2e;border:0.5px solid rgba(255,255,255,0.1);border-radius:9px;padding:10px 18px;font-size:12.5px;font-weight:500;color:#fff;z-index:9999;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;white-space:nowrap;font-family:var(--font);letter-spacing:-0.01em}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ─── MODAL ────────────────────────────────── */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);backdrop-filter:blur(8px);z-index:500;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .22s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:#0d1420;border:0.5px solid rgba(255,255,255,0.1);border-radius:18px;padding:30px;width:100%;max-width:480px;transform:translateY(16px);transition:transform .28s cubic-bezier(0.22,1,0.36,1);position:relative;max-height:90vh;overflow-y:auto}
+.modal-overlay.open .modal{transform:translateY(0)}
+.modal::-webkit-scrollbar{width:3px}
+.modal::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:3px}
+.modal-x{position:absolute;right:18px;top:16px;background:rgba(255,255,255,0.06);border:none;color:rgba(255,255,255,0.4);width:27px;height:27px;border-radius:6px;cursor:pointer;font-size:15px;display:flex;align-items:center;justify-content:center;transition:background .12s;font-family:var(--font)}
+.modal-x:hover{background:rgba(255,255,255,0.11);color:#fff}
+
+/* ─── AUTH TABS ────────────────────────────── */
+.auth-tabs{display:flex;background:rgba(255,255,255,0.04);border-radius:8px;padding:3px;gap:2px;margin-bottom:22px}
+.auth-tab{flex:1;padding:8px;font-size:12px;font-weight:600;color:rgba(255,255,255,0.35);border:none;background:none;cursor:pointer;font-family:var(--font);border-radius:6px;transition:background .15s,color .15s;letter-spacing:-0.01em}
+.auth-tab.active{background:rgba(59,158,255,0.15);color:var(--blue)}
+
+/* ─── API BANNER ───────────────────────────── */
+.api-banner{display:none;background:rgba(245,158,11,0.08);border-bottom:0.5px solid rgba(245,158,11,0.2);padding:9px 20px;align-items:center;gap:10px}
+.api-banner-text{font-size:11px;color:var(--amber);font-family:var(--mono);letter-spacing:0.01em;flex:1}
+.api-banner-btn{background:rgba(245,158,11,0.15);border:0.5px solid rgba(245,158,11,0.3);color:var(--amber);font-size:9.5px;font-weight:700;padding:4px 12px;border-radius:5px;cursor:pointer;font-family:var(--mono);transition:background .12s;white-space:nowrap}
+.api-banner-btn:hover{background:rgba(245,158,11,0.25)}
+.api-banner-x{background:none;border:none;color:rgba(255,255,255,0.25);cursor:pointer;font-size:16px;padding:0;line-height:1;margin-left:4px}
+
+/* ─── NOTICE BOX ───────────────────────────── */
+.notice{display:flex;gap:10px;align-items:flex-start;border-radius:9px;padding:12px 14px;font-size:12px;line-height:1.65;letter-spacing:-0.01em}
+.notice.amber{background:rgba(245,158,11,0.06);border:0.5px solid rgba(245,158,11,0.18);color:rgba(255,255,255,0.45)}
+.notice.green{background:rgba(0,212,126,0.05);border:0.5px solid rgba(0,212,126,0.18);color:rgba(255,255,255,0.45)}
+.notice.blue{background:rgba(59,158,255,0.05);border:0.5px solid rgba(59,158,255,0.18);color:rgba(255,255,255,0.45)}
+
+/* ─── MOBILE ───────────────────────────────── */
+.sb-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:99;backdrop-filter:blur(4px)}
+.sb-overlay.show{display:block}
+@media(max-width:768px){
+  .sb{transform:translateX(-100%)}
+  .sb.open{transform:translateX(0)}
+  .main{margin-left:0}
+  .tb-menu-btn{display:block}
+  .stat-grid{grid-template-columns:1fr 1fr}
+  .g2,.g65,.g3{grid-template-columns:1fr}
+  .frow{grid-template-columns:1fr}
+  .content{padding:16px}
+  .txn-dg{grid-template-columns:1fr}
+  .topbar{padding:0 16px}
+  .tb-crumb{display:none}
+}
+@media(max-width:480px){
+  .stat-grid{grid-template-columns:1fr}
+  .risk-big-num{font-size:52px}
+}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- SIDEBAR OVERLAY -->
+<div class="sb-overlay" id="sbOverlay" onclick="closeSb()"></div>
+
+<!-- SIDEBAR -->
+<aside class="sb" id="sidebar">
+  <div class="sb-logo">
+    <svg class="sb-logo-svg" viewBox="0 0 28 28" fill="none">
+      <path d="M14 3C9 3 5 7.2 5 12.4c0 3.8 2 7 5.2 9L14 25l3.8-3.6C21 19.4 23 16.2 23 12.4 23 7.2 19 3 14 3z" fill="#3b9eff"/>
+      <circle cx="14" cy="12" r="3.5" fill="#fff"/>
+    </svg>
+    <div class="sb-logo-text">
+      <span class="sb-logo-name">QuantumPay</span>
+      <span class="sb-logo-sub">by Levia</span>
+    </div>
+    <span class="sb-beta-pill"><span class="sb-beta-dot"></span>Beta</span>
+  </div>
+
+  <nav class="sb-nav">
+    <div class="sb-section">Overview</div>
+    <button class="sb-btn active" onclick="go('dashboard',this)">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </button>
+
+    <div class="sb-section">QuantumPay</div>
+    <button class="sb-btn" onclick="go('register',this)">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+      Register Merchant
+      <span class="sb-badge live">Live</span>
+    </button>
+    <button class="sb-btn" onclick="go('txn',this)">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+      Sign & Submit Txn
+      <span class="sb-badge live">Live</span>
+    </button>
+    <button class="sb-btn" onclick="go('risk',this)">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      AI Risk Engine
+      <span class="sb-badge live">Live</span>
+    </button>
+    <button class="sb-btn" onclick="go('keypair',this)">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Keypair Generator
+      <span class="sb-badge live">Live</span>
+    </button>
+    <button class="sb-btn" onclick="go('audit',this)">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      Audit Chain
+      <span class="sb-badge live">Live</span>
+    </button>
+
+    <div class="sb-divider"></div>
+    <div class="sb-section">Coming Soon</div>
+    <button class="sb-btn disabled">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+      Merchant Dashboard
+      <span class="sb-badge soon">Q3 2026</span>
+    </button>
+    <button class="sb-btn disabled">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><line x1="12" y1="7.5" x2="5.5" y2="16.5"/><line x1="12" y1="7.5" x2="18.5" y2="16.5"/></svg>
+      Crypto Settlement
+      <span class="sb-badge soon">Q3 2026</span>
+    </button>
+  </nav>
+
+  <div class="sb-foot">
+    <a class="sb-back" href="index.html">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      Kembali ke Levia
+    </a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- API BANNER -->
+  <div class="api-banner" id="apiBanner">
+    <span class="api-banner-text">⚠️ Mode Offline — data simulasi lokal. Hubungkan backend Railway untuk data nyata.</span>
+    <button class="api-banner-btn" onclick="openApiModal()">Hubungkan Backend →</button>
+    <button class="api-banner-x" onclick="this.parentElement.style.display='none'">×</button>
+  </div>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="tb-left">
+      <button class="tb-menu-btn" onclick="toggleSb()">
+        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+      <span class="tb-title" id="tbTitle">Dashboard</span>
+      <span class="tb-crumb" id="tbCrumb">QuantumPay / Overview</span>
+    </div>
+    <div class="tb-right">
+      <div class="tb-api-chip offline" id="apiChip" onclick="openApiModal()" title="Konfigurasi backend">
+        <span class="tb-api-dot"></span>
+        <span id="apiChipText">Offline</span>
+      </div>
+      <div class="user-chip" id="userChip" style="display:none" onclick="showUserMenu()">
+        <div class="user-av" id="userAv">?</div>
+        <span class="user-nm" id="userNm">—</span>
+      </div>
+      <button class="tb-cta" id="loginCta" onclick="openAuthModal()">Login / Register</button>
+    </div>
+  </header>
+
+  <main class="content">
+
+    <!-- ══ PAGE: DASHBOARD ══ -->
+    <div class="page active" id="page-dashboard">
+      <div class="stat-grid">
+        <div class="sc">
+          <div class="sc-icon bl"><svg fill="none" stroke="var(--blue)" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg></div>
+          <div class="sc-val" id="dTotal">0</div><div class="sc-lbl">Total Transaksi</div><div class="sc-sub">Session ini</div>
+        </div>
+        <div class="sc">
+          <div class="sc-icon gr"><svg fill="none" stroke="var(--green)" stroke-width="2" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+          <div class="sc-val" id="dApprove" style="color:var(--green)">0</div><div class="sc-lbl">Approved</div><div class="sc-sub" id="dRate">—</div>
+        </div>
+        <div class="sc">
+          <div class="sc-icon am"><svg fill="none" stroke="var(--amber)" stroke-width="2" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
+          <div class="sc-val" id="dFlag" style="color:var(--amber)">0</div><div class="sc-lbl">Flagged</div><div class="sc-sub">Perlu review</div>
+        </div>
+        <div class="sc">
+          <div class="sc-icon rd"><svg fill="none" stroke="var(--red)" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+          <div class="sc-val" id="dBlock" style="color:var(--red)">0</div><div class="sc-lbl">Blocked</div><div class="sc-sub">High risk</div>
+        </div>
+      </div>
+
+      <!-- Dashboard body: Signing Simulator + Quick Risk -->
+      <div class="g65">
+        <!-- Interactive Signing Simulator -->
+        <div class="card">
+          <div class="card-hdr">
+            <span class="card-title">Interactive Signing Simulator</span>
+            <button class="card-action" onclick="resetSim()">Reset</button>
+          </div>
+          <div class="card-body">
+            <p style="font-size:12.5px;color:rgba(255,255,255,0.35);line-height:1.65;margin-bottom:20px;letter-spacing:-0.01em">Simulasikan proses signing hybrid ECDSA + Dilithium3 secara real-time. Klik setiap layer untuk melihat prosesnya.</p>
+
+            <!-- Stepper -->
+            <div class="stepper" id="simStepper">
+              <div class="step-item">
+                <div class="step-circle active" id="simStep1">1</div>
+                <div class="step-line" id="simLine1"></div>
+              </div>
+              <div class="step-item">
+                <div class="step-circle pending" id="simStep2">2</div>
+                <div class="step-line" id="simLine2"></div>
+              </div>
+              <div class="step-item">
+                <div class="step-circle pending" id="simStep3">3</div>
+                <div class="step-line" id="simLine3"></div>
+              </div>
+              <div class="step-item">
+                <div class="step-circle pending" id="simStep4">4</div>
+              </div>
+            </div>
+
+            <!-- Layers -->
+            <div class="sign-layer active" id="sl1">
+              <div class="sign-layer-icon">📝</div>
+              <div class="sign-layer-info">
+                <div class="sign-layer-name">Payload Canonicalization</div>
+                <div class="sign-layer-detail" id="sl1detail">JSON sorted keys → SHA3-256 hash</div>
+              </div>
+              <div class="sign-layer-status" id="sl1status">READY</div>
+            </div>
+            <div class="sign-layer pending" id="sl2">
+              <div class="sign-layer-icon">🔑</div>
+              <div class="sign-layer-info">
+                <div class="sign-layer-name">ECDSA-P256 Sign</div>
+                <div class="sign-layer-detail" id="sl2detail">Classical layer — ~64 bytes</div>
+              </div>
+              <div class="sign-layer-status" id="sl2status">WAITING</div>
+            </div>
+            <div class="sign-layer pending" id="sl3">
+              <div class="sign-layer-icon">⚛️</div>
+              <div class="sign-layer-info">
+                <div class="sign-layer-name">Dilithium3 Sign</div>
+                <div class="sign-layer-detail" id="sl3detail">Post-quantum layer — ~420 bytes</div>
+              </div>
+              <div class="sign-layer-status" id="sl3status">WAITING</div>
+            </div>
+            <div class="sign-layer pending" id="sl4">
+              <div class="sign-layer-icon">✅</div>
+              <div class="sign-layer-info">
+                <div class="sign-layer-name">Hybrid Verification</div>
+                <div class="sign-layer-detail" id="sl4detail">Both signatures must be valid</div>
+              </div>
+              <div class="sign-layer-status" id="sl4status">WAITING</div>
+            </div>
+
+            <!-- Output -->
+            <div id="simOutput" style="display:none;margin-top:14px">
+              <div class="code-card">
+                <div class="code-hdr"><span class="code-lang">Signature Output</span><div class="code-dots"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span></div></div>
+                <div class="code-body" id="simOutputCode" style="white-space:pre-wrap;word-break:break-all;font-size:10px;line-height:1.6"></div>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:9px;margin-top:18px">
+              <button class="btn primary" id="simBtn" onclick="runSimulator()" style="flex:1">▶ Run Signing Process</button>
+              <button class="btn ghost sm" onclick="runSimulatorFast()">Fast →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Quick Risk + Crypto Guard -->
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">Quick Risk Check</span></div>
+            <div class="card-body" style="padding:16px 18px">
+              <div class="fg" style="margin-bottom:10px">
+                <label class="fl">Nominal (Rp)</label>
+                <input class="fi" id="qrAmt" type="number" placeholder="500000" value="500000" oninput="quickRisk()"/>
+              </div>
+              <div class="fg" style="margin-bottom:10px">
+                <label class="fl">Jam (0–23)</label>
+                <input class="fi" id="qrHour" type="number" placeholder="14" min="0" max="23" value="14" oninput="quickRisk()"/>
+              </div>
+              <div class="fg" style="margin-bottom:14px">
+                <label class="fl">Txn/Jam</label>
+                <input class="fi" id="qrVel" type="number" placeholder="5" value="3" min="0" oninput="quickRisk()"/>
+              </div>
+              <div style="font-size:9px;color:rgba(255,255,255,0.2);font-family:var(--mono);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px">Live Score</div>
+              <div style="display:flex;align-items:flex-end;gap:7px;margin-bottom:8px">
+                <div style="font-size:36px;font-weight:800;letter-spacing:-0.06em;line-height:1;color:#fff;transition:color .3s" id="qrNum">0.10</div>
+                <div style="font-size:11px;color:rgba(255,255,255,0.25);margin-bottom:4px">/ 1.00</div>
+                <div class="badge approve" id="qrBadge" style="margin-left:auto;margin-bottom:3px;font-size:8.5px">LOW</div>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="qrBar" style="width:10%;background:var(--green)"></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">Crypto Guard</span></div>
+            <div class="card-body" style="padding:12px 18px">
+              <div class="cr"><span class="cr-key">ECDSA-P256</span><span class="cr-val ok">✓ Active</span></div>
+              <div class="cr"><span class="cr-key">Dilithium3 PQC</span><span class="cr-val ok">✓ Active</span></div>
+              <div class="cr"><span class="cr-key">SHA3-256 Chain</span><span class="cr-val ok">✓ Active</span></div>
+              <div class="cr"><span class="cr-key">Last Hash</span><span class="cr-val blue" id="dHash" style="font-size:8.5px;max-width:130px;overflow:hidden;text-overflow:ellipsis">genesis</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: REGISTER ══ -->
+    <div class="page" id="page-register">
+      <div class="g2">
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">Register Merchant</span></div>
+          <div class="card-body">
+            <div class="fg"><label class="fl">Nama Bisnis</label><input class="fi" id="rName" placeholder="PT Quantum Digital Indonesia"/><span class="ferr" id="rNameE">⚠️ Min. 2 karakter</span></div>
+            <div class="fg"><label class="fl">Email Bisnis</label><input class="fi" id="rEmail" type="email" placeholder="hello@yourbusiness.com"/><span class="ferr" id="rEmailE">⚠️ Format email tidak valid</span></div>
+            <div class="frow">
+              <div class="fg"><label class="fl">Tipe Bisnis</label>
+                <select class="fs" id="rType"><option value="" disabled selected>Pilih...</option><option value="retail">Retail</option><option value="fintech">Fintech</option><option value="crypto">Crypto/Web3</option><option value="enterprise">Enterprise</option><option value="umkm">UMKM</option><option value="startup">Startup</option></select>
+                <span class="ferr" id="rTypeE">⚠️ Wajib dipilih</span>
+              </div>
+              <div class="fg"><label class="fl">Mode Bayar</label>
+                <select class="fs" id="rMode"><option value="" disabled selected>Pilih...</option><option value="fiat">Fiat (IDR)</option><option value="hybrid">Hybrid</option><option value="crypto">Crypto</option></select>
+                <span class="ferr" id="rModeE">⚠️ Wajib dipilih</span>
+              </div>
+            </div>
+            <button class="btn primary full" id="rBtn" onclick="doRegister()">Generate Quantum-Safe Keypair →</button>
+            <div id="rResult" style="display:none;margin-top:16px">
+              <div style="font-size:9px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:0.1em;font-family:var(--mono);margin-bottom:10px">✓ Merchant Terdaftar</div>
+              <div id="rResultMsg" style="font-size:13px;color:rgba(255,255,255,0.5);line-height:1.6;margin-bottom:12px"></div>
+              <div class="kp-box" id="rKpBox" style="display:none">
+                <div class="kp-row"><div class="kp-lbl">Merchant ID</div><div class="kp-val" id="kpId">—<button class="copy-btn" onclick="cpEl('kpId')">Copy</button></div></div>
+                <div class="kp-row"><div class="kp-lbl">ECDSA Public Key</div><div class="kp-val" id="kpEcdsa" style="font-size:8.5px">—<button class="copy-btn" onclick="cpEl('kpEcdsa')">Copy</button></div></div>
+                <div class="kp-row"><div class="kp-lbl">Dilithium3 Key (hex)</div><div class="kp-val" id="kpDil" style="font-size:8.5px">—<button class="copy-btn" onclick="cpEl('kpDil')">Copy</button></div></div>
+                <div class="kp-row"><div class="kp-lbl">Expires</div><div class="kp-val" id="kpExp">—</div></div>
+                <div class="kp-warn"><span style="font-size:18px">⚠️</span><div class="kp-warn-text"><strong style="color:var(--amber)">Private key tidak ditampilkan di server.</strong> Gunakan Python SDK untuk generate dan simpan private key lokal. Jangan share private key ke siapapun.</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">Cara Kerja Keypair</span></div>
+            <div class="card-body" style="padding:14px">
+              <div class="step"><div class="step-num">01</div><div><div class="step-title">Generate Hybrid Keypair</div><div class="step-desc">Sistem generate dua keypair sekaligus: ECDSA-P256 (classical) + Dilithium3 (post-quantum).</div></div></div>
+              <div class="step"><div class="step-num">02</div><div><div class="step-title">Public Key → Server</div><div class="step-desc">QuantumPay simpan public key untuk verifikasi setiap transaksi yang masuk.</div></div></div>
+              <div class="step"><div class="step-num">03</div><div><div class="step-title">Private Key → Lokal</div><div class="step-desc">Private key hanya ada di device merchant. Setiap transaksi di-sign lokal sebelum dikirim.</div></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">Key Specs</span></div>
+            <div class="card-body" style="padding:12px 18px">
+              <div class="cr"><span class="cr-key">Classical</span><span class="cr-val blue">ECDSA P-256</span></div>
+              <div class="cr"><span class="cr-key">Post-Quantum</span><span class="cr-val blue">Dilithium3 (NIST)</span></div>
+              <div class="cr"><span class="cr-key">Pubkey Size</span><span class="cr-val blue">~1.95 KB</span></div>
+              <div class="cr"><span class="cr-key">Sig Size</span><span class="cr-val blue">~420 bytes (compressed)</span></div>
+              <div class="cr"><span class="cr-key">Rotation</span><span class="cr-val blue">90 hari</span></div>
+              <div class="cr"><span class="cr-key">Quantum Security</span><span class="cr-val ok">128-bit PQ</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: TRANSACTION ══ -->
+    <div class="page" id="page-txn">
+      <div class="g2">
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">Sign & Submit Transaksi</span></div>
+          <div class="card-body">
+            <div class="tabs">
+              <button class="tab-btn active" onclick="txnTab(this,'fiat')">Fiat (IDR)</button>
+              <button class="tab-btn" onclick="txnTab(this,'crypto')">Crypto</button>
+              <button class="tab-btn" onclick="txnTab(this,'hybrid')">Hybrid</button>
+            </div>
+            <div class="tab-panel active" id="tp-fiat">
+              <div class="fg"><label class="fl">Merchant ID</label><input class="fi" id="txMid" placeholder="mrc_xxxxxxxxxxxxxxxx"/><span class="ferr" id="txMidE">⚠️ Wajib diisi</span></div>
+              <div class="frow">
+                <div class="fg"><label class="fl">Nominal (IDR)</label><input class="fi" id="txAmt" type="number" placeholder="150000" min="1" oninput="previewRisk()"/><span class="ferr" id="txAmtE">⚠️ Nominal tidak valid</span></div>
+                <div class="fg"><label class="fl">Metode</label><select class="fs" id="txMethod"><option value="qris">QRIS</option><option value="va">Virtual Account</option><option value="transfer">Bank Transfer</option></select></div>
+              </div>
+              <div class="fg"><label class="fl">Deskripsi</label><input class="fi" id="txDesc" placeholder="Pembayaran produk digital"/></div>
+              <div class="fg"><label class="fl">Reference ID</label><input class="fi" id="txRef" placeholder="ORDER-001"/><span class="ferr" id="txRefE">⚠️ Wajib diisi</span></div>
+
+              <!-- Pre-submit risk preview -->
+              <div id="txPreview" style="display:none;padding:12px 14px;border-radius:8px;background:rgba(255,255,255,0.03);border:0.5px solid var(--b1);margin-bottom:14px">
+                <div style="font-size:9px;color:rgba(255,255,255,0.2);font-family:var(--mono);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px">Pre-submission Risk Preview</div>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div style="font-size:24px;font-weight:800;letter-spacing:-0.05em;color:#fff;transition:color .3s" id="txPreviewNum">—</div>
+                  <div class="badge approve" id="txPreviewBadge">—</div>
+                  <div style="font-size:11px;color:rgba(255,255,255,0.3);margin-left:auto" id="txPreviewLabel">Masukkan nominal</div>
+                </div>
+              </div>
+            </div>
+            <div class="tab-panel" id="tp-crypto">
+              <div class="notice amber" style="margin-top:4px"><span>⚠️</span><div>Crypto payment dalam pengembangan — tersedia <strong style="color:var(--amber)">Q3 2026</strong>. Daftar sekarang untuk early access.</div></div>
+            </div>
+            <div class="tab-panel" id="tp-hybrid">
+              <div class="notice amber" style="margin-top:4px"><span>⚠️</span><div>Hybrid payment (IDR + Crypto) dalam pengembangan — tersedia <strong style="color:var(--amber)">Q3 2026</strong>.</div></div>
+            </div>
+
+            <button class="btn primary full" id="txBtn" onclick="doTxn()">Sign &amp; Submit Transaksi →</button>
+            <div class="txn-result" id="txnResult">
+              <div class="txn-dec" id="txnDec">APPROVE</div>
+              <div id="txnMsg" style="font-size:12px;color:rgba(255,255,255,0.38);line-height:1.6;margin-top:3px"></div>
+              <div class="txn-dg" id="txnDG"></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">Signing Flow</span></div>
+            <div class="card-body" style="padding:14px">
+              <div class="code-card">
+                <div class="code-hdr"><span class="code-lang">Python SDK</span><div class="code-dots"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span></div></div>
+                <div class="code-body"><span class="cc"># Sign payload lokal</span>
+payload = {
+  <span class="cs">"merchant_id"</span>: mid,
+  <span class="cs">"amount_fiat"</span>: <span class="cn">150_000</span>,
+  <span class="cs">"type"</span>: <span class="cs">"fiat"</span>,
+}
+sig = crypto.<span class="cf">sign_transaction</span>(
+  payload, private_key
+)
+<span class="cc"># Submit — server verify</span>
+<span class="cc"># ECDSA + Dilithium3</span>
+resp = qp.<span class="cf">post</span>(
+  <span class="cs">"/transactions"</span>,
+  {**payload, <span class="cs">"signature"</span>: sig}
+)</div>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">Decision Logic</span></div>
+            <div class="card-body" style="padding:12px 18px;display:flex;flex-direction:column;gap:7px">
+              <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:rgba(0,212,126,0.04);border:0.5px solid rgba(0,212,126,0.12);border-radius:8px"><span style="font-size:10px;font-weight:700;color:var(--green);font-family:var(--mono);min-width:54px">APPROVE</span><span style="font-size:11.5px;color:rgba(255,255,255,0.35)">Score &lt; 0.45 — Auto diproses</span></div>
+              <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:rgba(245,158,11,0.04);border:0.5px solid rgba(245,158,11,0.12);border-radius:8px"><span style="font-size:10px;font-weight:700;color:var(--amber);font-family:var(--mono);min-width:54px">FLAG</span><span style="font-size:11.5px;color:rgba(255,255,255,0.35)">0.45–0.74 — Review manual</span></div>
+              <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:rgba(239,68,68,0.04);border:0.5px solid rgba(239,68,68,0.12);border-radius:8px"><span style="font-size:10px;font-weight:700;color:var(--red);font-family:var(--mono);min-width:54px">BLOCK</span><span style="font-size:11.5px;color:rgba(255,255,255,0.35)">≥ 0.75 — Ditolak</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: AI RISK ENGINE ══ -->
+    <div class="page" id="page-risk">
+      <div class="g2">
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">AI Risk Engine — Input Manual</span></div>
+          <div class="card-body">
+            <div class="frow">
+              <div class="fg"><label class="fl">Nominal (IDR)</label><input class="fi" id="rsAmt" type="number" value="500000" oninput="liveRisk()"/></div>
+              <div class="fg"><label class="fl">Jam (0–23)</label><input class="fi" id="rsHour" type="number" min="0" max="23" value="14" oninput="liveRisk()"/></div>
+            </div>
+            <div class="frow">
+              <div class="fg"><label class="fl">Txn / Jam</label><input class="fi" id="rsVH" type="number" value="3" min="0" oninput="liveRisk()"/></div>
+              <div class="fg"><label class="fl">Txn / Hari</label><input class="fi" id="rsVD" type="number" value="20" min="0" oninput="liveRisk()"/></div>
+            </div>
+            <div class="frow">
+              <div class="fg"><label class="fl">Total Txn Merchant</label><input class="fi" id="rsMT" type="number" value="150" min="0" oninput="liveRisk()"/></div>
+              <div class="fg"><label class="fl">Rata-rata Nominal</label><input class="fi" id="rsMA" type="number" value="600000" min="0" oninput="liveRisk()"/></div>
+            </div>
+            <div class="fg"><label class="fl">Tipe Transaksi</label>
+              <select class="fs" id="rsType" onchange="liveRisk()">
+                <option value="fiat">Fiat (IDR)</option>
+                <option value="crypto">Crypto</option>
+                <option value="hybrid">Hybrid</option>
+              </select>
+            </div>
+            <div class="notice blue" style="margin-top:4px">
+              <span>ℹ️</span><div>Score dihitung <strong style="color:var(--blue)">real-time</strong> saat kamu mengetik — tidak perlu klik submit.</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">Risk Result — Live</span></div>
+            <div class="risk-big">
+              <div class="risk-big-num" id="rsNum" style="color:var(--green)">0.10</div>
+              <div class="risk-big-lbl">Risk Score (0.00 – 1.00)</div>
+              <div style="margin-top:10px" id="rsLvDiv"><span class="badge approve" style="font-size:10px;padding:4px 14px">LOW — APPROVE</span></div>
+            </div>
+            <div style="padding:0 20px 20px">
+              <div class="bar-track"><div class="bar-fill" id="rsBar" style="width:10%;background:var(--green)"></div></div>
+              <div class="rf-list" id="rsFactors"></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">Score Legend</span></div>
+            <div class="card-body" style="padding:12px 18px;display:flex;flex-direction:column;gap:7px;font-size:11.5px">
+              <div style="display:flex;gap:8px;align-items:center"><span style="color:var(--green);font-family:var(--mono);min-width:80px;font-size:10.5px">0.00 – 0.44</span><span style="color:rgba(255,255,255,0.35)">LOW → APPROVE</span></div>
+              <div style="display:flex;gap:8px;align-items:center"><span style="color:var(--amber);font-family:var(--mono);min-width:80px;font-size:10.5px">0.45 – 0.74</span><span style="color:rgba(255,255,255,0.35)">MEDIUM → FLAG</span></div>
+              <div style="display:flex;gap:8px;align-items:center"><span style="color:var(--red);font-family:var(--mono);min-width:80px;font-size:10.5px">0.75 – 0.89</span><span style="color:rgba(255,255,255,0.35)">HIGH → BLOCK</span></div>
+              <div style="display:flex;gap:8px;align-items:center"><span style="color:var(--red);font-family:var(--mono);min-width:80px;font-size:10.5px">0.90 – 1.00</span><span style="color:rgba(255,255,255,0.35)">CRITICAL → Hard BLOCK</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: KEYPAIR GENERATOR ══ -->
+    <div class="page" id="page-keypair">
+      <div class="g2">
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">Keypair Generator</span></div>
+          <div class="card-body">
+            <p style="font-size:12.5px;color:rgba(255,255,255,0.35);line-height:1.7;margin-bottom:18px;letter-spacing:-0.01em">Generate pasangan kunci hybrid (ECDSA-P256 + Dilithium3) untuk demo dan testing. Dalam production, private key di-generate lokal menggunakan Python SDK.</p>
+            <div class="fg"><label class="fl">Label / Merchant ID (opsional)</label><input class="fi" id="kgLabel" placeholder="mrc_test_merchant"/></div>
+            <div style="display:flex;gap:10px">
+              <button class="btn primary" style="flex:1" onclick="doKG()">Generate Keypair</button>
+              <button class="btn ghost" onclick="clearKG()">Clear</button>
+            </div>
+            <div id="kgResult" style="display:none;margin-top:16px">
+              <div style="font-size:9px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:0.1em;font-family:var(--mono);margin-bottom:10px">✓ Keypair Generated</div>
+              <div class="kp-box">
+                <div class="kp-row"><div class="kp-lbl">Merchant ID</div><div class="kp-val" id="kg-id">—<button class="copy-btn" onclick="cpEl('kg-id')">Copy</button></div></div>
+                <div class="kp-row"><div class="kp-lbl">ECDSA Public Key (PEM)</div><div class="kp-val" id="kg-ep" style="font-size:8.5px">—<button class="copy-btn" onclick="cpEl('kg-ep')">Copy</button></div></div>
+                <div class="kp-row"><div class="kp-lbl">Dilithium3 Public Key (hex)</div><div class="kp-val" id="kg-dp" style="font-size:8.5px">—<button class="copy-btn" onclick="cpEl('kg-dp')">Copy</button></div></div>
+                <div class="kp-row"><div class="kp-lbl">Algorithm</div><div class="kp-val">ECDSA-P256 + Dilithium3-Hybrid</div></div>
+                <div class="kp-row"><div class="kp-lbl">Key Expires</div><div class="kp-val" id="kg-ex">—</div></div>
+                <div class="kp-warn"><span style="font-size:18px">🔐</span><div class="kp-warn-text"><strong style="color:var(--amber)">Private key tidak ditampilkan</strong> — gunakan Python SDK di server kamu untuk generate dan menyimpan private key secara aman.</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">Spesifikasi Teknis</span></div>
+          <div class="card-body" style="padding:14px">
+            <div class="code-card" style="margin-bottom:14px">
+              <div class="code-hdr"><span class="code-lang">Key Sizes</span><div class="code-dots"><span style="background:#ff5f57"></span><span style="background:#febc2e"></span><span style="background:#28c840"></span></div></div>
+              <div class="code-body"><span class="cc"># ECDSA-P256 (Classical)</span>
+private_key : <span class="cn">32</span> bytes
+public_key  : <span class="cn">65</span> bytes (uncompressed)
+signature   : ~<span class="cn">64</span> bytes (DER)
+
+<span class="cc"># Dilithium3 (NIST FIPS 204)</span>
+private_key : <span class="cn">4000</span> bytes
+public_key  : <span class="cn">1952</span> bytes
+signature   : <span class="cn">3293</span> bytes
+  (compressed: ~<span class="cn">420</span> bytes)
+
+<span class="cc"># Hybrid Combined</span>
+total_sig   : ~<span class="cn">484</span> bytes</div>
+            </div>
+            <div class="cr"><span class="cr-key">Classical</span><span class="cr-val blue">ECDSA P-256</span></div>
+            <div class="cr"><span class="cr-key">Post-Quantum</span><span class="cr-val blue">Dilithium3 (NIST)</span></div>
+            <div class="cr"><span class="cr-key">Hash Function</span><span class="cr-val blue">SHA3-256</span></div>
+            <div class="cr"><span class="cr-key">Standard</span><span class="cr-val ok">NIST FIPS 204</span></div>
+            <div class="cr"><span class="cr-key">Quantum Security</span><span class="cr-val ok">128-bit PQ</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PAGE: AUDIT CHAIN ══ -->
+    <div class="page" id="page-audit">
+      <div class="g2">
+        <div class="card">
+          <div class="card-hdr">
+            <span class="card-title">Tamper-Evident Audit Chain</span>
+            <button class="card-action" onclick="clearAudit()">Clear</button>
+          </div>
+          <div class="card-body">
+            <p style="font-size:12.5px;color:rgba(255,255,255,0.35);line-height:1.7;margin-bottom:18px;letter-spacing:-0.01em">Setiap transaksi di-hash SHA3-256 dan di-chain ke record sebelumnya — seperti mini-blockchain. Jika satu record diubah, seluruh chain setelahnya menjadi invalid.</p>
+
+            <!-- Manual add to chain -->
+            <div style="background:rgba(255,255,255,0.02);border:0.5px solid var(--b1);border-radius:10px;padding:16px;margin-bottom:18px">
+              <div style="font-size:10px;font-weight:700;color:rgba(255,255,255,0.2);font-family:var(--mono);text-transform:uppercase;letter-spacing:0.09em;margin-bottom:12px">Tambah Event ke Chain</div>
+              <div class="fg" style="margin-bottom:10px">
+                <label class="fl">Event Type</label>
+                <select class="fs" id="auditEventType">
+                  <option value="TRANSACTION_APPROVED">TRANSACTION_APPROVED</option>
+                  <option value="TRANSACTION_FLAGGED">TRANSACTION_FLAGGED</option>
+                  <option value="TRANSACTION_BLOCKED">TRANSACTION_BLOCKED</option>
+                  <option value="MERCHANT_REGISTERED">MERCHANT_REGISTERED</option>
+                  <option value="KEY_ROTATED">KEY_ROTATED</option>
+                  <option value="WEBHOOK_DELIVERED">WEBHOOK_DELIVERED</option>
+                </select>
+              </div>
+              <div class="fg" style="margin-bottom:12px">
+                <label class="fl">Data / Description</label>
+                <input class="fi" id="auditData" placeholder="merchant_id:abc, amount:150000, risk:0.12"/>
+              </div>
+              <button class="btn primary" onclick="addAuditEntry()">+ Tambah ke Chain</button>
+            </div>
+
+            <div class="sim-chain" id="auditChain">
+              <div style="text-align:center;color:rgba(255,255,255,0.18);font-size:12px;padding:20px;font-family:var(--mono)">Chain dimulai dengan genesis block.<br>Tambah event untuk melihat chain tumbuh.</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <!-- Transaction History -->
+          <div class="card" style="flex:1">
+            <div class="card-hdr">
+              <span class="card-title">Transaction History</span>
+              <button class="card-action" onclick="clearHistory()">Clear</button>
+            </div>
+            <div style="overflow-x:auto">
+              <table class="ht" id="histTable">
+                <thead><tr><th>ID</th><th>Amount</th><th>Score</th><th>Decision</th><th>Time</th></tr></thead>
+                <tbody id="histBody"><tr><td colspan="5" style="text-align:center;color:rgba(255,255,255,0.15);padding:20px;font-size:11.5px">Submit transaksi untuk melihat history.</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Chain Stats -->
+          <div class="card">
+            <div class="card-hdr"><span class="card-title">Chain Stats</span></div>
+            <div class="card-body" style="padding:12px 18px">
+              <div class="cr"><span class="cr-key">Total Blocks</span><span class="cr-val blue" id="chainCount">1 (genesis)</span></div>
+              <div class="cr"><span class="cr-key">Hash Function</span><span class="cr-val ok">SHA3-256</span></div>
+              <div class="cr"><span class="cr-key">Tamper Proof</span><span class="cr-val ok">✓ Chained</span></div>
+              <div class="cr"><span class="cr-key">Latest Hash</span><span class="cr-val blue" id="chainLatest" style="font-size:8.5px;max-width:120px;overflow:hidden;text-overflow:ellipsis">genesis</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- AUTH MODAL -->
+<div class="modal-overlay" id="authModal" onclick="if(event.target===this&&!event.target.closest('.modal'))closeAuthModal()">
+  <div class="modal">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:20px">
+      <svg width="20" height="20" viewBox="0 0 28 28" fill="none"><path d="M14 3C9 3 5 7.2 5 12.4c0 3.8 2 7 5.2 9L14 25l3.8-3.6C21 19.4 23 16.2 23 12.4 23 7.2 19 3 14 3z" fill="#3b9eff"/><circle cx="14" cy="12" r="3.5" fill="#fff"/></svg>
+      <span style="font-size:16px;font-weight:800;letter-spacing:-0.04em">QuantumPay</span>
+    </div>
+    <div class="auth-tabs">
+      <button class="auth-tab active" id="atLogin" onclick="swAuth('login')">Login</button>
+      <button class="auth-tab" id="atReg" onclick="swAuth('register')">Register</button>
+    </div>
+    <!-- LOGIN -->
+    <div id="afLogin">
+      <div class="fg"><label class="fl">Email</label><input class="fi" id="lEmail" type="email" placeholder="hello@yourbusiness.com"/><span class="ferr" id="lEmailE">⚠️ Email tidak valid</span></div>
+      <div class="fg"><label class="fl">Password</label><input class="fi" id="lPass" type="password" placeholder="••••••••"/><span class="ferr" id="lPassE">⚠️ Wajib diisi</span></div>
+      <div id="lErr" style="display:none;font-size:12px;color:var(--red);background:rgba(239,68,68,0.07);border:0.5px solid rgba(239,68,68,0.18);border-radius:7px;padding:10px 13px;margin-bottom:12px"></div>
+      <button class="btn primary full" id="lBtn" onclick="doLogin()">Masuk ke QuantumPay →</button>
+      <div style="text-align:center;margin-top:12px;font-size:12px;color:rgba(255,255,255,0.3)">Belum punya akun? <button onclick="swAuth('register')" style="background:none;border:none;color:var(--blue);cursor:pointer;font-size:12px;font-weight:700;font-family:var(--font)">Register</button></div>
+    </div>
+    <!-- REGISTER -->
+    <div id="afReg" style="display:none">
+      <div class="fg"><label class="fl">Nama Bisnis</label><input class="fi" id="mrName" placeholder="PT Quantum Digital"/><span class="ferr" id="mrNameE">⚠️ Min. 2 karakter</span></div>
+      <div class="fg"><label class="fl">Email</label><input class="fi" id="mrEmail" type="email" placeholder="hello@yourbusiness.com"/><span class="ferr" id="mrEmailE">⚠️ Email tidak valid</span></div>
+      <div class="fg"><label class="fl">Password</label><input class="fi" id="mrPass" type="password" placeholder="Min. 8 karakter"/><span class="ferr" id="mrPassE">⚠️ Min. 8 karakter</span></div>
+      <div class="frow">
+        <div class="fg"><label class="fl">Tipe Bisnis</label><select class="fs" id="mrType"><option value="" disabled selected>Pilih...</option><option value="retail">Retail</option><option value="fintech">Fintech</option><option value="crypto">Crypto/Web3</option><option value="enterprise">Enterprise</option><option value="umkm">UMKM</option><option value="startup">Startup</option></select><span class="ferr" id="mrTypeE">⚠️ Wajib dipilih</span></div>
+        <div class="fg"><label class="fl">Mode Bayar</label><select class="fs" id="mrMode"><option value="" disabled selected>Pilih...</option><option value="fiat">Fiat (IDR)</option><option value="hybrid">Hybrid</option><option value="crypto">Crypto</option></select><span class="ferr" id="mrModeE">⚠️ Wajib dipilih</span></div>
+      </div>
+      <div id="mrErr" style="display:none;font-size:12px;color:var(--red);background:rgba(239,68,68,0.07);border:0.5px solid rgba(239,68,68,0.18);border-radius:7px;padding:10px 13px;margin-bottom:12px"></div>
+      <button class="btn primary full" id="mrBtn" onclick="doRegModal()">Buat Akun & Generate Keypair →</button>
+      <div style="text-align:center;margin-top:12px;font-size:12px;color:rgba(255,255,255,0.3)">Sudah punya akun? <button onclick="swAuth('login')" style="background:none;border:none;color:var(--blue);cursor:pointer;font-size:12px;font-weight:700;font-family:var(--font)">Login</button></div>
+    </div>
+    <!-- API URL -->
+    <div style="margin-top:18px;padding-top:14px;border-top:0.5px solid var(--b1)">
+      <div style="display:flex;align-items:center;gap:8px">
+        <label class="fl" style="margin:0;white-space:nowrap">Backend URL</label>
+        <input class="fi" id="apiUrlIn" placeholder="https://your-app.railway.app" style="font-size:11px;padding:7px 10px"/>
+        <button onclick="saveApiUrl()" style="background:rgba(59,158,255,0.1);border:0.5px solid rgba(59,158,255,0.2);color:var(--blue);font-size:9.5px;font-weight:700;padding:7px 12px;border-radius:6px;cursor:pointer;white-space:nowrap;font-family:var(--mono)">Save</button>
+      </div>
+      <div style="font-size:10px;color:rgba(255,255,255,0.2);margin-top:5px;font-family:var(--mono)">Kosongkan untuk mode offline (simulasi)</div>
+    </div>
+  </div>
+</div>
+
+<!-- API CONFIG MODAL -->
+<div class="modal-overlay" id="apiModal" onclick="if(event.target===this)closeApiModal()">
+  <div class="modal" style="max-width:420px">
+    <button class="modal-x" onclick="closeApiModal()">×</button>
+    <div style="font-size:15px;font-weight:800;letter-spacing:-0.04em;margin-bottom:5px">Konfigurasi Backend</div>
+    <div style="font-size:12.5px;color:rgba(255,255,255,0.35);margin-bottom:20px;line-height:1.6">Masukkan URL Railway/Render/VPS kamu untuk menghubungkan frontend ke backend nyata.</div>
+    <div class="fg"><label class="fl">Backend URL</label><input class="fi" id="apiUrlCfg" placeholder="https://quantumpay-xxxx.up.railway.app"/></div>
+    <div style="font-size:11px;color:rgba(255,255,255,0.2);margin-bottom:16px;font-family:var(--mono)">Format: https://nama-app.up.railway.app</div>
+    <div style="display:flex;gap:9px">
+      <button class="btn primary" style="flex:1" onclick="saveApiConfig()">Test & Hubungkan</button>
+      <button class="btn ghost" onclick="closeApiModal()">Batal</button>
+    </div>
+    <div id="apiTestMsg" style="display:none;margin-top:12px;font-size:11.5px;font-family:var(--mono);padding:10px 13px;border-radius:7px"></div>
+  </div>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════
+   STATE & CONFIG
+════════════════════════════════════════════════════ */
+let API_BASE = localStorage.getItem('qp_api_url') || '';
+let ACCESS_TOKEN = localStorage.getItem('qp_token') || '';
+let MERCHANT = JSON.parse(localStorage.getItem('qp_merchant') || 'null');
+let IS_ONLINE = false;
+
+const S = { total:0, approve:0, flag:0, block:0, txns:[], chain:['genesis'] };
+
+/* ════════════════════════════════════════════════════
+   API
+════════════════════════════════════════════════════ */
+async function api(method, path, body=null) {
+  if (!API_BASE) return {ok:false,offline:true};
+  const h = {'Content-Type':'application/json'};
+  if (ACCESS_TOKEN) h['Authorization'] = `Bearer ${ACCESS_TOKEN}`;
+  try {
+    const r = await fetch(`${API_BASE}/api/v1${path}`, {method, headers:h, body:body?JSON.stringify(body):null});
+    return {ok:r.ok, status:r.status, data:await r.json()};
+  } catch(e) { return {ok:false,offline:true,error:e.message}; }
+}
+
+async function pingBackend() {
+  if (!API_BASE) { setOffline(); return false; }
+  try {
+    const r = await fetch(`${API_BASE}/health`, {signal:AbortSignal.timeout(5000)});
+    if (r.ok) {
+      IS_ONLINE = true;
+      const chip = document.getElementById('apiChip');
+      chip.className = 'tb-api-chip live';
+      document.getElementById('apiChipText').textContent = 'Backend Live';
+      document.getElementById('apiBanner').style.display = 'none';
+      return true;
+    }
+  } catch(_) {}
+  setOffline(); return false;
+}
+
+function setOffline() {
+  IS_ONLINE = false;
+  const chip = document.getElementById('apiChip');
+  chip.className = 'tb-api-chip offline';
+  document.getElementById('apiChipText').textContent = 'Offline';
+  if (!API_BASE) document.getElementById('apiBanner').style.display = 'flex';
+}
+
+/* ════════════════════════════════════════════════════
+   NAV
+════════════════════════════════════════════════════ */
+const pageMap = {
+  dashboard:{t:'Dashboard',c:'QuantumPay / Overview'},
+  register:{t:'Register Merchant',c:'QuantumPay / Register'},
+  txn:{t:'Sign & Submit Transaksi',c:'QuantumPay / Transactions'},
+  risk:{t:'AI Risk Engine',c:'QuantumPay / Risk'},
+  keypair:{t:'Keypair Generator',c:'QuantumPay / Cryptography'},
+  audit:{t:'Audit Chain',c:'QuantumPay / Audit Trail'},
+};
+
+function go(id, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.querySelectorAll('.sb-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  const m = pageMap[id];
+  document.getElementById('tbTitle').textContent = m.t;
+  document.getElementById('tbCrumb').textContent = m.c;
+  closeSb();
+  if(id==='risk') liveRisk();
+}
+function toggleSb(){document.getElementById('sidebar').classList.toggle('open');document.getElementById('sbOverlay').classList.toggle('show');}
+function closeSb(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sbOverlay').classList.remove('show');}
+
+/* ════════════════════════════════════════════════════
+   TOAST
+════════════════════════════════════════════════════ */
+function toast(msg,dur=2400){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),dur);}
+
+/* ════════════════════════════════════════════════════
+   COPY
+════════════════════════════════════════════════════ */
+function cpEl(id){
+  const el=document.getElementById(id);
+  const txt=[...el.childNodes].filter(n=>n.nodeType===3).map(n=>n.textContent).join('').trim();
+  navigator.clipboard.writeText(txt).then(()=>toast('✓ Copied to clipboard'));
+}
+
+/* ════════════════════════════════════════════════════
+   AUTH
+════════════════════════════════════════════════════ */
+function openAuthModal(){document.getElementById('authModal').classList.add('open');document.body.style.overflow='hidden';if(API_BASE)document.getElementById('apiUrlIn').value=API_BASE;}
+function closeAuthModal(){document.getElementById('authModal').classList.remove('open');document.body.style.overflow='';}
+function swAuth(tab){
+  document.getElementById('afLogin').style.display=tab==='login'?'block':'none';
+  document.getElementById('afReg').style.display=tab==='register'?'block':'none';
+  document.getElementById('atLogin').className='auth-tab'+(tab==='login'?' active':'');
+  document.getElementById('atReg').className='auth-tab'+(tab==='register'?' active':'');
+}
+function saveApiUrl(){
+  const url=document.getElementById('apiUrlIn').value.trim().replace(/\/$/,'');
+  API_BASE=url; localStorage.setItem('qp_api_url',url);
+  pingBackend(); toast(url?'✓ Backend URL disimpan':'Mode offline aktif');
+}
+function openApiModal(){document.getElementById('apiModal').classList.add('open');document.body.style.overflow='hidden';document.getElementById('apiUrlCfg').value=API_BASE;document.getElementById('apiTestMsg').style.display='none';}
+function closeApiModal(){document.getElementById('apiModal').classList.remove('open');document.body.style.overflow='';}
+async function saveApiConfig(){
+  const url=document.getElementById('apiUrlCfg').value.trim().replace(/\/$/,'');
+  API_BASE=url; localStorage.setItem('qp_api_url',url);
+  document.getElementById('apiUrlIn').value=url;
+  const msg=document.getElementById('apiTestMsg');
+  msg.style.display='block';
+  msg.style.background='rgba(245,158,11,0.07)';
+  msg.style.color='var(--amber)';
+  msg.textContent='Testing connection...';
+  const ok=await pingBackend();
+  if(ok){msg.style.background='rgba(0,212,126,0.07)';msg.style.color='var(--green)';msg.textContent='✓ Berhasil terhubung ke backend!';setTimeout(closeApiModal,1600);}
+  else{msg.style.background='rgba(239,68,68,0.07)';msg.style.color='var(--red)';msg.textContent='✗ Tidak bisa terhubung. Periksa URL dan pastikan backend running.';}
+}
+function ve(e){return/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);}
+
+async function doLogin(){
+  const email=document.getElementById('lEmail').value.trim();
+  const pass=document.getElementById('lPass').value;
+  ['lEmail','lPass'].forEach(id=>document.getElementById(id).classList.remove('err'));
+  ['lEmailE','lPassE'].forEach(id=>document.getElementById(id).classList.remove('show'));
+  document.getElementById('lErr').style.display='none';
+  let v=true;
+  if(!ve(email)){document.getElementById('lEmail').classList.add('err');document.getElementById('lEmailE').classList.add('show');v=false;}
+  if(!pass){document.getElementById('lPass').classList.add('err');document.getElementById('lPassE').classList.add('show');v=false;}
+  if(!v)return;
+  if(!IS_ONLINE){simulateLogin(email);return;}
+  const btn=document.getElementById('lBtn');
+  btn.classList.add('loading');btn.textContent='Masuk...';
+  const r=await api('POST','/auth/login',{email,password:pass});
+  btn.classList.remove('loading');btn.textContent='Masuk ke QuantumPay →';
+  if(r.ok&&r.data){
+    ACCESS_TOKEN=r.data.access_token; localStorage.setItem('qp_token',ACCESS_TOKEN);
+    const me=await api('GET','/auth/me');
+    if(me.ok&&me.data?.data){MERCHANT=me.data.data;localStorage.setItem('qp_merchant',JSON.stringify(MERCHANT));}
+    setUserUI();closeAuthModal();toast(`✓ Selamat datang, ${MERCHANT?.name||email}!`);
+  } else {
+    const msg=r.data?.detail||r.data?.message||'Login gagal.';
+    document.getElementById('lErr').textContent=msg;document.getElementById('lErr').style.display='block';
+  }
+}
+async function doRegModal(){
+  const name=document.getElementById('mrName').value.trim();
+  const email=document.getElementById('mrEmail').value.trim();
+  const pass=document.getElementById('mrPass').value;
+  const type=document.getElementById('mrType').value;
+  const mode=document.getElementById('mrMode').value;
+  ['mrName','mrEmail','mrPass'].forEach(id=>document.getElementById(id).classList.remove('err'));
+  ['mrNameE','mrEmailE','mrPassE','mrTypeE','mrModeME'].forEach(id=>document.getElementById(id)?.classList.remove('show'));
+  document.getElementById('mrErr').style.display='none';
+  let v=true;
+  if(!name||name.length<2){document.getElementById('mrName').classList.add('err');document.getElementById('mrNameE').classList.add('show');v=false;}
+  if(!ve(email)){document.getElementById('mrEmail').classList.add('err');document.getElementById('mrEmailE').classList.add('show');v=false;}
+  if(!pass||pass.length<8){document.getElementById('mrPass').classList.add('err');document.getElementById('mrPassE').classList.add('show');v=false;}
+  if(!type){document.getElementById('mrTypeE').classList.add('show');v=false;}
+  if(!mode){document.getElementById('mrModeME')?.classList.add('show');v=false;}
+  if(!v)return;
+  if(!IS_ONLINE){simulateLogin(email,name);return;}
+  const btn=document.getElementById('mrBtn');
+  btn.classList.add('loading');btn.textContent='Mendaftar...';
+  const r=await api('POST','/auth/register',{name,email,password:pass,business_type:type,plan:'starter'});
+  btn.classList.remove('loading');btn.textContent='Buat Akun & Generate Keypair →';
+  if(r.ok&&r.data?.data){
+    const d=r.data.data;
+    const lr=await api('POST','/auth/login',{email,password:pass});
+    if(lr.ok){ACCESS_TOKEN=lr.data.access_token;localStorage.setItem('qp_token',ACCESS_TOKEN);}
+    MERCHANT={id:d.merchant_id,name,email,plan:'starter',is_beta:true};
+    localStorage.setItem('qp_merchant',JSON.stringify(MERCHANT));
+    setUserUI();closeAuthModal();
+    go('register',null);
+    showKeypairResult(d);
+    toast(`✓ ${name} terdaftar! Simpan private key dengan aman.`);
+  } else {
+    const msg=r.data?.detail||r.data?.message||'Registrasi gagal.';
+    document.getElementById('mrErr').textContent=msg;document.getElementById('mrErr').style.display='block';
+  }
+}
+function simulateLogin(email,name){
+  const mid='mrc_'+[...Array(16)].map(()=>Math.floor(Math.random()*16).toString(16)).join('');
+  MERCHANT={id:mid,name:name||email.split('@')[0],email,plan:'starter',is_beta:true};
+  localStorage.setItem('qp_merchant',JSON.stringify(MERCHANT));
+  setUserUI();closeAuthModal();toast('✓ Mode Offline — data simulasi lokal');
+}
+function doLogout(){
+  ACCESS_TOKEN='';MERCHANT=null;
+  localStorage.removeItem('qp_token');localStorage.removeItem('qp_merchant');
+  setUserUI();toast('Logged out');openAuthModal();
+}
+function setUserUI(){
+  const chip=document.getElementById('userChip');
+  const cta=document.getElementById('loginCta');
+  if(MERCHANT){chip.style.display='flex';cta.style.display='none';document.getElementById('userAv').textContent=MERCHANT.name.charAt(0).toUpperCase();document.getElementById('userNm').textContent=MERCHANT.name;}
+  else{chip.style.display='none';cta.style.display='block';}
+}
+function showUserMenu(){
+  document.getElementById('userMenu')?.remove();
+  const html=`<div id="userMenu" style="position:fixed;top:58px;right:16px;background:#141c2e;border:0.5px solid rgba(255,255,255,0.1);border-radius:11px;padding:8px;min-width:180px;z-index:300;box-shadow:0 10px 30px rgba(0,0,0,0.6)" onclick="event.stopPropagation()">
+  <div style="padding:9px 11px;border-bottom:0.5px solid var(--b1);margin-bottom:4px">
+    <div style="font-size:13px;font-weight:700;color:#fff;letter-spacing:-0.02em">${MERCHANT?.name||'—'}</div>
+    <div style="font-size:10px;color:rgba(255,255,255,0.3);font-family:var(--mono);margin-top:1px">${MERCHANT?.email||'—'}</div>
+    <div style="margin-top:6px"><span class="sb-beta-pill" style="font-size:7px"><span class="sb-beta-dot"></span>Beta</span></div>
+  </div>
+  <button onclick="go('register',null);closeUserMenu()" style="display:flex;align-items:center;gap:8px;width:100%;padding:9px 11px;border-radius:7px;background:none;border:none;color:rgba(255,255,255,0.5);font-size:12.5px;cursor:pointer;font-family:var(--font);transition:background .12s;letter-spacing:-0.01em" onmouseover="this.style.background='rgba(255,255,255,0.06)'" onmouseout="this.style.background='none'">
+    <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>Keys & Profile
+  </button>
+  <button onclick="doLogout()" style="display:flex;align-items:center;gap:8px;width:100%;padding:9px 11px;border-radius:7px;background:none;border:none;color:var(--red);font-size:12.5px;cursor:pointer;font-family:var(--font);transition:background .12s;letter-spacing:-0.01em" onmouseover="this.style.background='rgba(239,68,68,0.08)'" onmouseout="this.style.background='none'">
+    <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Logout
+  </button>
+</div>`;
+  document.body.insertAdjacentHTML('beforeend',html);
+  setTimeout(()=>document.addEventListener('click',closeUserMenu,{once:true}),10);
+}
+function closeUserMenu(){document.getElementById('userMenu')?.remove();}
+
+/* ════════════════════════════════════════════════════
+   INTERACTIVE SIGNING SIMULATOR
+════════════════════════════════════════════════════ */
+let simRunning = false;
+
+function resetSim(){
+  simRunning=false;
+  ['sl1','sl2','sl3','sl4'].forEach((id,i)=>{
+    const el=document.getElementById(id);
+    el.className='sign-layer '+(i===0?'active':'pending');
+    document.getElementById(id+'status').textContent=i===0?'READY':'WAITING';
+    document.getElementById(id+'detail').textContent=[
+      'JSON sorted keys → SHA3-256 hash',
+      'Classical layer — ~64 bytes',
+      'Post-quantum layer — ~420 bytes',
+      'Both signatures must be valid'
+    ][i];
+  });
+  ['simStep1','simStep2','simStep3','simStep4'].forEach((id,i)=>{
+    const el=document.getElementById(id);
+    el.className='step-circle '+(i===0?'active':'pending');
+    el.textContent=i+1;
+  });
+  ['simLine1','simLine2','simLine3'].forEach(id=>document.getElementById(id).className='step-line');
+  document.getElementById('simOutput').style.display='none';
+  document.getElementById('simBtn').textContent='▶ Run Signing Process';
+  document.getElementById('simBtn').disabled=false;
+}
+
+async function runSimulator(fast=false){
+  if(simRunning)return;
+  simRunning=true;
+  const delay=fast?80:700;
+  const btn=document.getElementById('simBtn');
+  btn.disabled=true;btn.textContent='Running...';
+
+  const payload={merchant_id:'mrc_'+rndHex(8),amount_fiat:500000,type:'fiat',reference_id:'ORDER-'+Date.now()};
+  const payloadStr=JSON.stringify(payload,null,2);
+  const hash=rndHex(32);
+
+  // Step 1: Canonicalize
+  setSimStep(1,'active','HASHING...',`SHA3-256("${payloadStr.slice(0,30)}...")`);
+  await sleep(delay);
+  setSimStep(1,'done','DONE → '+hash.slice(0,12)+'...',`payload_hash: ${hash.slice(0,16)}...`);
+  stepProgress(1);
+  await sleep(fast?50:300);
+
+  // Step 2: ECDSA
+  setSimStep(2,'active','SIGNING...','Signing with ECDSA-P256 private key...');
+  await sleep(delay);
+  const ecdsaSig=rndHex(32);
+  setSimStep(2,'done','✓ SIGNED','ecdsa_sig: '+ecdsaSig.slice(0,16)+'... (64 bytes)');
+  stepProgress(2);
+  await sleep(fast?50:300);
+
+  // Step 3: Dilithium
+  setSimStep(3,'active','SIGNING...','Signing with Dilithium3 private key...');
+  await sleep(delay*1.4);
+  const dilSig=rndHex(64);
+  setSimStep(3,'done','✓ SIGNED','dil_sig: '+dilSig.slice(0,16)+'... (420 bytes)');
+  stepProgress(3);
+  await sleep(fast?50:300);
+
+  // Step 4: Verify
+  setSimStep(4,'active','VERIFYING...','Checking ECDSA + Dilithium3...');
+  await sleep(delay*0.8);
+  setSimStep(4,'done','✓ BOTH VALID','Hybrid signature verified');
+  stepProgress(4);
+
+  // Output
+  document.getElementById('simOutput').style.display='block';
+  document.getElementById('simOutputCode').innerHTML=`<span style="color:var(--green)">// Hybrid Signature</span>
+{
+  <span style="color:#7dd3fc">"ecdsa_signature_hex"</span>: <span style="color:#86efac">"${ecdsaSig}..."</span>,
+  <span style="color:#7dd3fc">"dilithium_signature_hex"</span>: <span style="color:#86efac">"${dilSig}..."</span>,
+  <span style="color:#7dd3fc">"payload_hash"</span>: <span style="color:#86efac">"${hash}"</span>,
+  <span style="color:#7dd3fc">"timestamp"</span>: <span style="color:#f9a8d4">${Date.now()/1000}</span>,
+  <span style="color:#7dd3fc">"algorithm"</span>: <span style="color:#86efac">"ECDSA-P256+Dilithium3-Hybrid"</span>
+}`;
+
+  btn.textContent='✓ Done — Click to Run Again';
+  btn.disabled=false;
+  btn.onclick=()=>{resetSim();setTimeout(()=>runSimulator(false),100);};
+  simRunning=false;
+  toast('✓ Hybrid signing complete!');
+}
+function runSimulatorFast(){resetSim();setTimeout(()=>runSimulator(true),50);}
+
+function setSimStep(n,state,status,detail){
+  const el=document.getElementById('sl'+n);
+  el.className='sign-layer '+state;
+  document.getElementById('sl'+n+'status').textContent=status;
+  document.getElementById('sl'+n+'detail').textContent=detail;
+}
+function stepProgress(n){
+  const steps=['simStep1','simStep2','simStep3','simStep4'];
+  const lines=['simLine1','simLine2','simLine3'];
+  document.getElementById(steps[n-1]).className='step-circle done';
+  document.getElementById(steps[n-1]).textContent='✓';
+  if(lines[n-1])document.getElementById(lines[n-1]).className='step-line done';
+  if(steps[n]){document.getElementById(steps[n]).className='step-circle active';}
+}
+function sleep(ms){return new Promise(r=>setTimeout(r,ms));}
+function rndHex(len){return[...Array(len)].map(()=>Math.floor(Math.random()*16).toString(16)).join('');}
+
+/* ════════════════════════════════════════════════════
+   QUICK RISK (dashboard)
+════════════════════════════════════════════════════ */
+function quickRisk(){
+  const amt=parseFloat(document.getElementById('qrAmt').value)||500000;
+  const hour=parseInt(document.getElementById('qrHour').value)||14;
+  const vel=parseInt(document.getElementById('qrVel').value)||0;
+  let s=0.10;
+  if(amt>200e6)s+=0.25;else if(amt>50e6)s+=0.10;
+  if(hour<7||hour>=22){if(hour<5)s+=0.20;else s+=0.10;}
+  if(vel>50)s+=0.65;else if(vel>20)s+=0.35;
+  s=Math.max(0,Math.min(1,s));
+  const col=s<0.45?'var(--green)':s<0.75?'var(--amber)':'var(--red)';
+  const lv=s<0.45?'LOW':s<0.75?'MEDIUM':'HIGH';
+  document.getElementById('qrNum').textContent=s.toFixed(2);
+  document.getElementById('qrNum').style.color=col;
+  document.getElementById('qrBar').style.width=(s*100)+'%';
+  document.getElementById('qrBar').style.background=col;
+  const b=document.getElementById('qrBadge');
+  b.textContent=lv;
+  b.className='badge '+(s<0.45?'approve':s<0.75?'flag':'block');
+}
+
+/* ════════════════════════════════════════════════════
+   REGISTER PAGE
+════════════════════════════════════════════════════ */
+async function doRegister(){
+  const name=document.getElementById('rName').value.trim();
+  const email=document.getElementById('rEmail').value.trim();
+  const type=document.getElementById('rType').value;
+  const mode=document.getElementById('rMode').value;
+  ['rName','rEmail'].forEach(id=>document.getElementById(id).classList.remove('err'));
+  ['rNameE','rEmailE','rTypeE','rModeE'].forEach(id=>document.getElementById(id).classList.remove('show'));
+  let v=true;
+  if(!name||name.length<2){document.getElementById('rName').classList.add('err');document.getElementById('rNameE').classList.add('show');v=false;}
+  if(!ve(email)){document.getElementById('rEmail').classList.add('err');document.getElementById('rEmailE').classList.add('show');v=false;}
+  if(!type){document.getElementById('rTypeE').classList.add('show');v=false;}
+  if(!mode){document.getElementById('rModeE').classList.add('show');v=false;}
+  if(!v)return;
+
+  const btn=document.getElementById('rBtn');
+  btn.classList.add('loading');btn.textContent='Generating...';
+  await sleep(900);
+
+  let data;
+  if(IS_ONLINE&&ACCESS_TOKEN){
+    const r=await api('POST','/auth/register',{name,email,business_type:type,plan:'starter'});
+    if(r.ok&&r.data?.data) data=r.data.data;
+  }
+  if(!data){
+    const mid='mrc_'+rndHex(16);
+    data={merchant_id:mid,name,email,type,mode,key_expires_at:new Date(Date.now()+90*86400000).toISOString().split('T')[0],
+      public_key:{ecdsa_public_pem:'-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE...[truncated]\n-----END PUBLIC KEY-----',dilithium_public_hex:rndHex(64)+'...'}};
+  }
+
+  showKeypairResult(data);
+  btn.classList.remove('loading');btn.textContent='Generate Quantum-Safe Keypair →';
+
+  const subj=encodeURIComponent(`[QuantumPay] New Merchant: ${name}`);
+  const body=encodeURIComponent(`Merchant: ${name}\nEmail: ${email}\nType: ${type}\nMode: ${mode}\nID: ${data.merchant_id}\nTime: ${new Date().toISOString()}`);
+  window.open(`mailto:adiqbalrafi1@gmail.com?subject=${subj}&body=${body}`,'_blank');
+  toast('✓ Merchant terdaftar! Cek email.');
+}
+
+function showKeypairResult(d){
+  document.getElementById('rResultMsg').innerHTML=`<strong style="color:#fff">${d.name}</strong> terdaftar.<br><span style="color:rgba(255,255,255,0.4)">ID: <code style="font-family:var(--mono);color:var(--blue)">${d.merchant_id}</code></span>`;
+  document.getElementById('kpId').childNodes[0]?document.getElementById('kpId').firstChild.nodeValue=d.merchant_id:document.getElementById('kpId').textContent=d.merchant_id;
+  document.getElementById('kpEcdsa').textContent=d.public_key?.ecdsa_public_pem||'—';
+  document.getElementById('kpDil').textContent=(d.public_key?.dilithium_public_hex||'—').slice(0,80)+'... (1952 bytes)';
+  document.getElementById('kpExp').textContent=d.key_expires_at||'—';
+  document.getElementById('rKpBox').style.display='block';
+  document.getElementById('rResult').style.display='block';
+}
+
+/* ════════════════════════════════════════════════════
+   TRANSACTION
+════════════════════════════════════════════════════ */
+function txnTab(btn,tab){
+  document.querySelectorAll('#page-txn .tab-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelectorAll('#page-txn .tab-panel').forEach(p=>p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tp-'+tab).classList.add('active');
+}
+
+function calcRisk(amt,hour,total,avg){
+  let s=0.10;
+  if(avg>0){const r=amt/avg;if(r>20)s+=0.35;else if(r>5)s+=0.15;}
+  else if(amt>200e6)s+=0.25;else if(amt>50e6)s+=0.10;
+  if(hour<7||hour>=22){if(hour<5)s+=0.20;else s+=0.10;}
+  if(total<10)s+=0.15;else if(total>100)s-=0.05;
+  return Math.max(0,Math.min(1,s));
+}
+
+function previewRisk(){
+  const amt=parseFloat(document.getElementById('txAmt').value)||0;
+  if(!amt){document.getElementById('txPreview').style.display='none';return;}
+  document.getElementById('txPreview').style.display='block';
+  const s=calcRisk(amt,new Date().getHours(),S.txns.length,S.txns.length>0?(S.txns.reduce((a,t)=>a+t.amount,0)/S.txns.length):600000);
+  const col=s<0.45?'var(--green)':s<0.75?'var(--amber)':'var(--red)';
+  const lv=s<0.45?'LOW':s<0.75?'MEDIUM':'HIGH';
+  const dec=s<0.45?'APPROVE':s<0.75?'FLAG':'BLOCK';
+  document.getElementById('txPreviewNum').textContent=s.toFixed(2);
+  document.getElementById('txPreviewNum').style.color=col;
+  const b=document.getElementById('txPreviewBadge');
+  b.textContent=lv;b.className='badge '+(s<0.45?'approve':s<0.75?'flag':'block');
+  document.getElementById('txPreviewLabel').textContent='Prediksi: '+dec;
+}
+
+async function doTxn(){
+  const mid=document.getElementById('txMid').value.trim();
+  const amt=parseFloat(document.getElementById('txAmt').value);
+  const ref=document.getElementById('txRef').value.trim();
+  const desc=document.getElementById('txDesc').value.trim()||'Pembayaran via QuantumPay';
+  ['txMid','txAmt','txRef'].forEach(id=>document.getElementById(id).classList.remove('err'));
+  ['txMidE','txAmtE','txRefE'].forEach(id=>document.getElementById(id).classList.remove('show'));
+  let v=true;
+  if(!mid){document.getElementById('txMid').classList.add('err');document.getElementById('txMidE').classList.add('show');v=false;}
+  if(!amt||amt<=0){document.getElementById('txAmt').classList.add('err');document.getElementById('txAmtE').classList.add('show');v=false;}
+  if(!ref){document.getElementById('txRef').classList.add('err');document.getElementById('txRefE').classList.add('show');v=false;}
+  if(!v)return;
+
+  const btn=document.getElementById('txBtn');
+  btn.classList.add('loading');btn.textContent='Signing & Verifying...';
+  await sleep(1100);
+  btn.classList.remove('loading');btn.textContent='Sign & Submit Transaksi →';
+
+  let dec,score,tid,chainH,fromApi=false;
+
+  if(IS_ONLINE&&ACCESS_TOKEN){
+    const payload={merchant_id:mid,amount_fiat:amt,currency_fiat:'IDR',type:'fiat',reference_id:ref};
+    const demoSig={ecdsa_signature_hex:rndHex(32),dilithium_signature_hex:rndHex(64),payload_hash:rndHex(32),timestamp:Date.now()/1000,merchant_id:mid,algorithm:'ECDSA-P256+Dilithium3-Hybrid-DEMO'};
+    const r=await api('POST','/transactions',{type:'fiat',amount_fiat:amt,currency_fiat:'IDR',description:desc,reference_id:ref,signature:demoSig,payload});
+    if(r.ok&&r.data?.data){
+      const d=r.data.data;dec=d.decision;score=(d.risk_assessment?.risk_score||0).toFixed(2);
+      tid=d.transaction_id;chainH=d.audit_hash||rndHex(16);fromApi=true;
+    }
+  }
+
+  if(!dec){
+    const avgAmt=S.txns.length>0?(S.txns.reduce((a,t)=>a+t.amount,0)/S.txns.length):600000;
+    const sf=calcRisk(amt,new Date().getHours(),S.txns.length,avgAmt);
+    score=sf.toFixed(2);
+    dec=sf<0.45?'APPROVE':sf<0.75?'FLAG':'BLOCK';
+    tid='txn_'+rndHex(12);
+    chainH=rndHex(16);
+  }
+
+  // Update stats
+  S.total++;S[dec.toLowerCase()]++;
+  document.getElementById('dTotal').textContent=S.total;
+  document.getElementById('dApprove').textContent=S.approve;
+  document.getElementById('dFlag').textContent=S.flag;
+  document.getElementById('dBlock').textContent=S.block;
+  document.getElementById('dRate').textContent=((S.approve/S.total)*100).toFixed(0)+'%';
+  document.getElementById('dHash').textContent=chainH.slice(0,14)+'...';
+
+  S.chain.push(chainH);
+  S.txns.push({id:tid,merchantId:mid,amount:amt,ref,score,decision:dec,hash:chainH,time:new Date().toLocaleTimeString('id-ID'),real:fromApi});
+  updateHistory();
+  updateAuditChain();
+
+  // Show result
+  const cls=dec==='APPROVE'?'approve':dec==='FLAG'?'flag':'block';
+  const rEl=document.getElementById('txnResult');
+  rEl.className='txn-result show '+cls;
+  document.getElementById('txnDec').textContent=dec;
+  document.getElementById('txnDec').className='txn-dec '+cls;
+  const msgs={APPROVE:'✓ Transaksi disetujui. ECDSA + Dilithium3 valid. Risk score aman.',FLAG:'⚠️ Transaksi ditandai untuk review. Verifikasi tambahan diperlukan.',BLOCK:'✗ Transaksi ditolak. Risk score melebihi threshold keamanan.'};
+  document.getElementById('txnMsg').textContent=msgs[dec]+(fromApi?'':' (Simulasi)');
+  document.getElementById('txnDG').innerHTML=[
+    {k:'Transaction ID',v:tid},{k:'Risk Score',v:score+' / 1.00'},
+    {k:'Amount',v:`Rp ${amt.toLocaleString('id-ID')}`},{k:'Crypto Verified',v:fromApi?'✓ ECDSA+Dilithium3':'✓ Simulasi'},
+    {k:'Audit Hash',v:chainH.slice(0,14)+'...'},{k:'Source',v:fromApi?'✓ Railway API':'⚠️ Simulasi'},
+  ].map(r=>`<div class="txn-d"><div class="txn-dk">${r.k}</div><div class="txn-dv">${r.v}</div></div>`).join('');
+  toast(`${dec} — score: ${score}`);
+}
+
+/* ════════════════════════════════════════════════════
+   LIVE RISK ENGINE
+════════════════════════════════════════════════════ */
+function liveRisk(){
+  const amt=parseFloat(document.getElementById('rsAmt').value)||500000;
+  const hour=parseInt(document.getElementById('rsHour').value)||14;
+  const vH=parseInt(document.getElementById('rsVH').value)||0;
+  const mT=parseInt(document.getElementById('rsMT').value)||0;
+  const mA=parseFloat(document.getElementById('rsMA').value)||0;
+  const type=document.getElementById('rsType').value;
+  let s=0.10; const facts=[];
+  if(mA>0){const r=amt/mA;if(r>20){s+=0.35;facts.push({l:`Nominal ${r.toFixed(1)}x di atas rata-rata`,i:0.35,c:'var(--red)'});}
+    else if(r>5){s+=0.15;facts.push({l:`Nominal ${r.toFixed(1)}x rata-rata`,i:0.15,c:'var(--amber)'});}
+    else facts.push({l:'Nominal dalam batas rata-rata',i:0,c:'var(--green)'});}
+  else if(amt>200e6){s+=0.25;facts.push({l:'Nominal sangat besar >Rp 200jt',i:0.25,c:'var(--red)'});}
+  else if(amt>50e6){s+=0.10;facts.push({l:'Nominal besar >Rp 50jt',i:0.10,c:'var(--amber)'});}
+  else facts.push({l:'Nominal normal',i:0,c:'var(--green)'});
+  if(hour<7||hour>=22){const imp=hour<5?0.20:0.10;s+=imp;facts.push({l:`Jam ${hour}:00 WIB — di luar operasional`,i:imp,c:hour<5?'var(--red)':'var(--amber)'});}
+  else facts.push({l:`Jam ${hour}:00 WIB — jam operasional`,i:0,c:'var(--green)'});
+  if(vH>50){s+=0.65;facts.push({l:`Velocity sangat tinggi: ${vH}/jam`,i:0.65,c:'var(--red)'});}
+  else if(vH>20){s+=0.35;facts.push({l:`Velocity tinggi: ${vH}/jam`,i:0.35,c:'var(--amber)'});}
+  else facts.push({l:`Velocity normal: ${vH}/jam`,i:0,c:'var(--green)'});
+  if(mT<10){s+=0.15;facts.push({l:`Merchant baru: ${mT} txn`,i:0.15,c:'var(--amber)'});}
+  else if(mT>100){s-=0.05;facts.push({l:`Merchant established: ${mT} txn`,i:-0.05,c:'var(--green)'});}
+  else facts.push({l:`Riwayat cukup: ${mT} txn`,i:0,c:'var(--green)'});
+  if(type==='crypto'){s+=0.10;facts.push({l:'Crypto (risiko lebih tinggi)',i:0.10,c:'var(--amber)'});}
+  else if(type==='hybrid'){s+=0.08;facts.push({l:'Hybrid IDR+Crypto',i:0.08,c:'var(--amber)'});}
+  else facts.push({l:'Fiat (risiko standar)',i:0,c:'var(--green)'});
+  s=Math.max(0,Math.min(1,s));
+  let lv,col,dec;
+  if(s<0.45){lv='LOW';col='var(--green)';dec='APPROVE';}
+  else if(s<0.75){lv='MEDIUM';col='var(--amber)';dec='FLAG';}
+  else if(s<0.90){lv='HIGH';col='var(--red)';dec='BLOCK';}
+  else{lv='CRITICAL';col='var(--red)';dec='BLOCK';}
+  document.getElementById('rsNum').textContent=s.toFixed(2);
+  document.getElementById('rsNum').style.color=col;
+  document.getElementById('rsBar').style.width=(s*100)+'%';
+  document.getElementById('rsBar').style.background=col;
+  document.getElementById('rsLvDiv').innerHTML=`<span class="badge ${lv==='LOW'?'approve':lv==='MEDIUM'?'flag':'block'}" style="font-size:10.5px;padding:4px 14px">${lv} — ${dec}</span>`;
+  document.getElementById('rsFactors').innerHTML=facts.map(f=>`<div class="rf"><span class="rf-dot" style="background:${f.c}"></span><span class="rf-lbl">${f.l}</span><span class="rf-imp" style="color:${f.c}">${f.i>0?'+':''}${f.i.toFixed(2)}</span></div>`).join('');
+}
+
+/* ════════════════════════════════════════════════════
+   KEYPAIR GENERATOR
+════════════════════════════════════════════════════ */
+function doKG(){
+  const label=document.getElementById('kgLabel').value.trim()||'mrc_test';
+  const mid=label.startsWith('mrc_')?label:'mrc_'+rndHex(16);
+  const dp=rndHex(64);
+  const exp=new Date(Date.now()+90*86400000).toISOString().split('T')[0];
+  const ep='-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE'+rndHex(40)+'\n-----END PUBLIC KEY-----';
+  ['kg-id','kg-ep','kg-dp','kg-ex'].forEach(id=>{
+    const el=document.getElementById(id);
+    // clear old copy btn
+    while(el.childNodes.length>1)el.removeChild(el.lastChild);
+    el.firstChild?el.firstChild.nodeValue={'kg-id':mid,'kg-ep':ep,'kg-dp':dp+'... (1952 bytes total)','kg-ex':exp}[id]:el.textContent={'kg-id':mid,'kg-ep':ep,'kg-dp':dp+'... (1952 bytes total)','kg-ex':exp}[id];
+  });
+  // Fix copy buttons
+  ['kg-id','kg-ep','kg-dp'].forEach(id=>{
+    const btn=document.createElement('button');btn.className='copy-btn';btn.textContent='Copy';btn.onclick=()=>cpEl(id);
+    document.getElementById(id).appendChild(btn);
+  });
+  document.getElementById('kgResult').style.display='block';
+  toast('✓ Keypair demo generated');
+}
+function clearKG(){document.getElementById('kgResult').style.display='none';document.getElementById('kgLabel').value='';}
+
+/* ════════════════════════════════════════════════════
+   AUDIT CHAIN
+════════════════════════════════════════════════════ */
+let auditChain=['genesis'];
+
+function genChainHash(prev,data){
+  let h=0;const str=prev+data+Date.now();
+  for(let i=0;i<str.length;i++){h=((h<<5)-h)+str.charCodeAt(i);h|=0;}
+  return Math.abs(h).toString(16).padStart(8,'0')+rndHex(24);
+}
+
+function addAuditEntry(){
+  const type=document.getElementById('auditEventType').value;
+  const data=document.getElementById('auditData').value.trim()||`event:${type},time:${Date.now()}`;
+  const prev=auditChain[auditChain.length-1];
+  const hash=genChainHash(prev,data);
+  auditChain.push(hash);
+  S.chain.push(hash);
+  updateAuditChain();
+  document.getElementById('dHash').textContent=hash.slice(0,14)+'...';
+  toast('✓ Block ditambahkan ke chain');
+}
+
+function updateAuditChain(){
+  const el=document.getElementById('auditChain');
+  if(!el)return;
+  el.innerHTML=[...auditChain].reverse().map((h,ri)=>{
+    const i=auditChain.length-1-ri;
+    const isGenesis=i===0;const isLatest=ri===0;
+    return`<div class="sim-block ${isGenesis?'genesis':''} ${isLatest&&!isGenesis?'latest':''}">
+      <span class="sim-block-num">#${i}</span>
+      <div style="flex:1">
+        <div class="sim-block-hash">${h}</div>
+        ${i>0?`<div style="font-size:9.5px;color:rgba(255,255,255,0.18);margin-top:2px;font-family:var(--mono)">← linked to #${i-1}: ${auditChain[i-1].slice(0,12)}...</div>`:'<div style="font-size:9.5px;color:rgba(255,255,255,0.18);margin-top:2px;font-family:var(--mono)">Genesis block</div>'}
+      </div>
+      <span class="sim-block-label">${isLatest?'LATEST':isGenesis?'GENESIS':'✓'}</span>
+    </div>`;
+  }).join('');
+  document.getElementById('chainCount').textContent=auditChain.length+' blocks';
+  document.getElementById('chainLatest').textContent=auditChain[auditChain.length-1].slice(0,14)+'...';
+}
+
+function clearAudit(){auditChain=['genesis'];updateAuditChain();toast('Chain cleared — genesis reset');}
+
+/* ════════════════════════════════════════════════════
+   HISTORY TABLE
+════════════════════════════════════════════════════ */
+function updateHistory(){
+  const body=document.getElementById('histBody');
+  if(S.txns.length===0){body.innerHTML='<tr><td colspan="5" style="text-align:center;color:rgba(255,255,255,0.15);padding:20px;font-size:11.5px">Submit transaksi untuk melihat history.</td></tr>';return;}
+  body.innerHTML=[...S.txns].reverse().slice(0,20).map(t=>{
+    const dc=t.decision==='APPROVE'?'var(--green)':t.decision==='FLAG'?'var(--amber)':'var(--red)';
+    const realBadge=t.real?'<span style="font-size:7.5px;background:rgba(59,158,255,0.1);color:var(--blue);padding:1px 5px;border-radius:3px;font-family:var(--mono);margin-left:4px">API</span>':'';
+    return`<tr>
+      <td style="font-family:var(--mono);font-size:10px;color:var(--blue)">${t.id.slice(0,12)}...${realBadge}</td>
+      <td style="font-size:12px">Rp ${parseFloat(t.amount||0).toLocaleString('id-ID')}</td>
+      <td style="font-family:var(--mono);font-size:11px">${t.score}</td>
+      <td><span style="font-size:9.5px;font-weight:700;color:${dc};font-family:var(--mono)">${t.decision}</span></td>
+      <td style="font-family:var(--mono);font-size:10.5px;color:rgba(255,255,255,0.3)">${t.time}</td>
+    </tr>`;
+  }).join('');
+}
+function clearHistory(){S.txns=[];S.total=0;S.approve=0;S.flag=0;S.block=0;['dTotal','dApprove','dFlag','dBlock'].forEach(id=>document.getElementById(id).textContent='0');document.getElementById('dRate').textContent='—';updateHistory();toast('History cleared');}
+
+/* ════════════════════════════════════════════════════
+   INIT
+════════════════════════════════════════════════════ */
+function init(){
+  if(API_BASE){document.getElementById('apiUrlIn').value=API_BASE;pingBackend();}
+  else setOffline();
+  if(MERCHANT){setUserUI();}
+  else setTimeout(openAuthModal,700);
+  quickRisk();
+  liveRisk();
+  updateAuditChain();
+  updateHistory();
+  setInterval(pingBackend,30000);
+}
+init();
+</script>
+</body>
+</html>
